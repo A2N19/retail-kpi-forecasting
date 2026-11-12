@@ -38,28 +38,22 @@ zh.beldeubayeva@astanait.edu.kz}}
 
 \begin{abstract}
 We test whether lagged operational key performance indicators (KPIs) improve daily retail revenue forecasts
-under a leakage-safe protocol. Using UCI Online Retail II, we compare ridge regression, random forest and
-LightGBM with revenue history and calendar features (Model~A), and with additional lagged orders, active
-customers, average order value and cancellation rate (Model~B). An expanding-window rolling-origin
-evaluation covers 305 target days per horizon using mean absolute scaled error (MASE).
-% metrics.csv: n (test_days)
-Corrected Diebold--Mariano tests assess significance at 1 and 7 days, with 28 days reported descriptively.
-All six machine-learning configurations significantly outperform seasonal naive under squared- and
-absolute-error loss. Against exponential smoothing (ETS), none is significant under the primary
-squared-error loss with equal autocovariance weights after Holm adjustment. Only random forest with Model~A at
-7 days is significant with Bartlett weights. Under absolute-error loss, 4 of 6 configurations outperform
-ETS at 1 day and all 6 at 7 days. Comparisons with SARIMA are descriptive.
-% dm_tests.csv: n_sig_vs_ets_se_h1/h7 (0, 0), n_sig_vs_ets_ae_h1/h7 (4, 6)
-% dm_tests_bartlett.csv: n_sig_vs_ets_bartlett_h7 (SE, 1)
-% dm_tests.csv: n_sig_vs_sn_se_h1/h7, n_sig_vs_sn_ae_h1/h7 (all six ML configurations)
-None of the 18 Model~B--Model~A comparisons across three targets detected a significant improvement.
-The post hoc feature-group ablation for revenue likewise detected none. Revenue MASE changes range
-from $-3.2\%$ to $+0.6\%$. Adding unavailable target-day KPIs reduces MASE from 0.77--0.83 to
-0.16--0.24, demonstrating the effect of leakage.
-% dm_tests.csv: n_b_vs_a_h17_se, n_b_better_sig_h17_se, n_b_better_sig_h17_ae
-% ablation_groups.csv: abl_n_sig_h1h7_*
-% metrics.csv: rel_b_vs_a_rev_h17_min_pct, rel_b_vs_a_rev_h17_max_pct
-% leakage_control.csv: legal_mase_min/max, leak_mase_min/max (all horizons, descriptive)
+when only information available at the forecast origin is used. On UCI Online Retail II, ridge regression,
+random forest and LightGBM are fitted with revenue history and calendar features (Model~A) and with
+additional lagged orders, active customers, average order value and cancellation rate (Model~B). An
+expanding-window rolling-origin evaluation covers 305 target days at horizons of 1 and 7 days (28 days
+descriptively); differences are assessed with Holm-adjusted Diebold--Mariano tests and post hoc
+block-bootstrap intervals. None of the 18 Model~B--Model~A comparisons across three targets is significant.
+For revenue, the change in mean absolute scaled error (MASE) ranges from $-3.2\%$ to $+0.6\%$; all 95\%
+intervals include zero and exclude gains larger than 3.1\% for ridge, 4.3\% for random forest and 8.4\% for
+LightGBM. In a control experiment, adding KPIs of the target day itself lowers MASE from 0.77--0.83 to
+0.16--0.24, which shows how strongly leakage overstates accuracy.
+% pn: test_days n_b_vs_a_h17_se n_b_better_sig_h17_se n_b_better_sig_h17_ae
+% pn: rel_b_vs_a_rev_h17_min_pct rel_b_vs_a_rev_h17_max_pct
+% pn: ci_a_max_excluded_gain_ridge_pct ci_a_max_excluded_gain_random_forest_pct ci_a_max_excluded_gain_lightgbm_pct
+% pn: legal_mase_min legal_mase_max leak_mase_min leak_mase_max
+% sources: metrics.csv, dm_tests.csv, ci_b_minus_a.csv (a_published, mase, primary blocks),
+% leakage_control.csv (all horizons, descriptive)
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -90,7 +84,8 @@ KPIs) with Diebold--Mariano tests corrected for small samples and multiple compa
 \end{itemize}
 We address three research questions. RQ1: are ML models (Ridge, random forest, LightGBM) significantly more
 accurate than the seasonal naive and ETS baselines for daily revenue at 1 and 7 days (SARIMA is compared with
-the seasonal naive baseline only)? RQ2: does adding lagged driver
+the seasonal naive baseline only)? A post hoc analysis examines how the answer depends on access to the
+closed-day calendar. RQ2: does adding lagged driver
 KPIs (Model~B) significantly improve on revenue history and calendar alone (Model~A) at 1 and 7 days? RQ3: how
 do accuracy and feature-group attributions change from 1 to 28 days (descriptively)?
 
@@ -160,8 +155,8 @@ Hyperparameters are fixed in advance (no tuning on the test period); the Ridge p
 generalized cross-validation on the training window only. All settings were fixed in a configuration file
 before the backtest was run; the file was committed together with the first results, so the version history
 does not independently document this order. Analyses added after the main results (the no-Saturday tests,
-the feature-group ablation and the Bartlett sensitivity check) are marked as post hoc and logged in the
-configuration file.
+the feature-group ablation, the Bartlett sensitivity check, the closed-day analysis, the bootstrap intervals
+and the feature-redundancy check) are marked as post hoc and logged in the configuration file.
 
 \subsection{Features}
 Model~A uses revenue lags $h,\dots,h+6$ and the first four weekly lags not smaller than $h$, rolling means and
@@ -204,12 +199,15 @@ reported for the B-vs-A comparison only. The leakage control repeats Model~B for
 the values of orders, active customers, AOV, cancellation rate and quantity sold on the target day itself. % src/features.py: LEAKY_SAME_DAY (*_lag0 features)
 Feature attributions are computed with TreeSHAP for every out-of-sample LightGBM forecast and aggregated by feature group; group
 permutation importance is computed as a cross-check. The code, experiment configurations, and result files are
-available at \url{https://github.com/A2N19/retail-kpi-forecasting}. The full backtest
-runs in under 7 minutes on a laptop CPU. % results/run_all_log.csv: backtest 410.2 s (fresh environment)
+available at \url{https://github.com/A2N19/retail-kpi-forecasting}. In the logged run on a laptop CPU, the
+backtest step took 365.9~s; the complete \texttt{run\_all.py}, which also runs the feature-group ablation,
+the post hoc analyses, the tables, figures and unit tests, took 702.5~s.
+% pn: runtime_backtest_s runtime_run_all_total_s
+% source: results/run_all_log.csv, steps backtest and TOTAL (whole run_all.py)
 
 % =====================================================================================
 \section{Results}
-\subsection{RQ1: models vs.\ baselines}
+\subsection{RQ1: models vs.\ baselines}\label{sec:rq1}
 Table~\ref{tab:mase} reports MASE for daily revenue. With squared-error loss, all eight configurations (ETS,
 SARIMA and the six ML configurations) are significantly more accurate than the seasonal naive forecast at % dm_tests.csv: n_sig_vs_sn_se_h1, n_sig_vs_sn_se_h7 (8, 8)
 $h=1$ and $h=7$ (Holm-adjusted DM-HLN $p<0.05$), also with Bartlett weights. % dm_tests_bartlett.csv: n_sig_vs_sn_bartlett_h1, n_sig_vs_sn_bartlett_h7 (8, 8; SE)
@@ -232,15 +230,51 @@ ML models were not tested against SARIMA; the MASE values in Table~\ref{tab:mase
 comparison. At $h=28$, reported descriptively, ETS and SARIMA have MASE 0.920 and 0.960 and all ML % metrics.csv: mase_rev_ets_-_h28, mase_rev_sarima_-_h28; tab_mase_revenue.tex
 configurations stay below 0.83; the corresponding $p$-values are not interpreted (Section~\ref{sec:limits}).
 
+\emph{Sensitivity to closed days (post hoc).} The ML models receive day-of-week and bank-holiday
+indicators; ETS and SARIMA do not. The test period contains 43 Saturdays and 6 bank holidays, all with zero
+revenue.
+% pn: cd_test_n_saturday cd_test_n_saturday_zero_revenue cd_test_n_bank_holiday cd_test_n_bank_holiday_zero_revenue
+Setting every forecast to zero on these days, a rule that uses the calendar only, lowers the MASE of ETS from
+0.872 to 0.734 at $h=1$ and from 0.915 to 0.798 at $h=7$, and that of SARIMA from 0.838 to 0.717 and from
+0.861 to 0.778; the ML configurations then range from 0.716 to 0.801 and from 0.722 to 0.752.
+% pn: cd_mase_a_ets_h1 cd_mase_b_ets_h1 cd_mase_a_ets_h7 cd_mase_b_ets_h7
+% pn: cd_mase_a_sarima_h1 cd_mase_b_sarima_h1 cd_mase_a_sarima_h7 cd_mase_b_sarima_h7
+% pn: cd_mase_b_ml_min_h1 cd_mase_b_ml_max_h1 cd_mase_b_ml_min_h7 cd_mase_b_ml_max_h7
+Under the rule no ML configuration is significantly more accurate than ETS under either loss.
+% pn: cd_n_sig_vs_ets_se_h1 cd_n_sig_vs_ets_ae_h1 cd_n_sig_vs_ets_se_h7 cd_n_sig_vs_ets_ae_h7
+At $h=1$ Ridge and random forest are within 0.02 MASE of ETS and LightGBM is less accurate with both feature
+sets; on the 256 trading days alone, MASE is 0.875 for ETS, 0.855 for SARIMA, 0.859 for Ridge and 0.867 for
+random forest (Model~A).
+% pn: cd_ridge_rf_max_gap_vs_ets_b_h1 cd_n_lightgbm_above_ets_b_h1 cd_n_trading_days_daytype_table
+% pn: cd_mase_trading_a_ets_-_h1 cd_mase_trading_a_sarima_-_h1 cd_mase_trading_a_ridge_A_h1 cd_mase_trading_a_random_forest_A_h1
+At $h=7$ all six configurations remain more accurate than ETS, but not significantly (smallest Holm-adjusted
+$p=0.141$, absolute error).
+% pn: cd_n_ml_below_ets_b_h7 cd_min_p_holm_vs_ets_ae_h7
+The absolute-error advantage over ETS in the protocol results therefore depends on access to the closed-day
+calendar. Against the seasonal naive forecast, all eight configurations remain significant under the rule
+with absolute error at both horizons and with squared error at $h=1$; with squared error at $h=7$, three of
+eight do not (ETS, SARIMA and LightGBM with Model~A; Holm-adjusted $p=0.051$ each).
+% pn: cd_n_sig_vs_sn_ae_h1 cd_n_sig_vs_sn_ae_h7 cd_n_sig_vs_sn_se_h1 cd_n_notsig_vs_sn_se_h7
+% pn: cd_p_holm_se_ets_vs_sn_h7 cd_p_holm_se_sarima_vs_sn_h7 cd_p_holm_se_lightgbmA_vs_sn_h7
+% sources: closed_days_checks.csv, closed_days_metrics.csv, dm_tests_closed_days_rule.csv,
+% closed_days_by_daytype.csv (mase_within_day_type, a_published, trading)
+
 \input{tab_mase_revenue.tex}
 
-\subsection{RQ2: lagged driver KPIs}
+\subsection{RQ2: lagged driver KPIs}\label{sec:rq2}
 Table~\ref{tab:bva} and Fig.~\ref{fig:bva} compare Model~B with Model~A at $h=1$ and $h=7$. For revenue the
 relative change in MASE lies between $-3.2\%$ and $+0.6\%$. % metrics.csv: rel_b_vs_a_rev_h17_min_pct, rel_b_vs_a_rev_h17_max_pct
 No significant difference was detected in any of the 18 comparisons across the three targets, two horizons and % dm_tests.csv: n_b_vs_a_h17_se, n_b_better_sig_h17_*, n_b_worse_sig_h17_*
 three models, under either loss, with either variance estimator or without Saturdays. % dm_tests_bartlett.csv: n_b_sig_any_bartlett_h17; dm_tests_no_saturdays.csv: n_b_sig_any_nosat_h17_*
 This is a null result: with 305 test days per horizon, our design did not detect a gain from lagged drivers;
-it does not show that such a gain cannot exist.
+it does not show that such a gain cannot exist. The post hoc intervals in Table~\ref{tab:bva} bound it: all
+six 95\% intervals include zero; they exclude gains larger than 3.1\% (Ridge), 4.3\% (random forest) and
+8.4\% (LightGBM). Under the closed-day rule the intervals also include zero (lower bounds between $-9.5\%$
+and $-2.7\%$).
+% pn: ci_a_n_intervals ci_a_n_intervals_including_zero
+% pn: ci_a_max_excluded_gain_ridge_pct ci_a_max_excluded_gain_random_forest_pct ci_a_max_excluded_gain_lightgbm_pct
+% pn: ci_b_n_intervals_including_zero ci_b_lo_min_pct ci_b_lo_max_pct
+% source: ci_b_minus_a.csv (mase, primary blocks; a_published and b_closed_day_rule)
 
 \input{tab_b_vs_a.tex}
 
@@ -306,6 +340,14 @@ $h=1$). Among Model~A configurations at $h=1$, Ridge (0.851) is slightly ahead o
 and the lowest MASE on this subset is Ridge with Model~B (0.844). % metrics.csv: mase_rev_nosat_ridgeB_h1
 On this subset none of the 18 B-vs-A comparisons at $h=1$ and $h=7$ is significant under either loss; % dm_tests_no_saturdays.csv: n_b_vs_a_nosat_h17_se, n_b_sig_any_nosat_h17_se, n_b_sig_any_nosat_h17_ae
 removing Saturdays leaves gaps in the forecast sequence, so the DM variance is an approximation here.
+Against ETS, 0 of 6 ML configurations are significantly more accurate on this subset at $h=1$ and 3 of 6 at
+$h=7$ under absolute error. The subset still contains the six bank holidays, which carry 16--40\% of the
+summed absolute-error difference to ETS at $h=7$; without them none of the six is significant, whereas
+removing Easter Sunday instead changes no decision (post hoc). The closed-day rule removes the same
+bank-holiday errors, which is why it leaves no significant difference at $h=7$.
+% pn: n_sig_vs_ets_nosat_ae_h1 n_sig_vs_ets_nosat_ae_h7 nosat_n_bank_holidays
+% pn: nosat_bh_share_h7_min_pct nosat_bh_share_h7_max_pct nosat_no_bh_n_sig_vs_ets_ae_h7 nosat_no_easter_n_sig_vs_ets_ae_h7
+% sources: dm_tests_no_saturdays.csv, closed_days_no_saturday_check.csv
 
 % =====================================================================================
 \section{Discussion and Limitations}\label{sec:limits}
@@ -313,8 +355,15 @@ No statistically significant improvement from the lagged driver KPIs was detecte
 different joint-forecasting design of Kim et al.~\cite{kim2026drivers}, the gain relative to a Transformer
 forecasting total sales directly was also not statistically significant. One hypothesis is that at daily
 frequency the lagged drivers largely duplicate information already contained in
-lagged revenue, so the models redistribute attribution (Fig.~\ref{fig:shap}) without gaining accuracy. We did
-not test this hypothesis directly.
+lagged revenue, so the models redistribute attribution (Fig.~\ref{fig:shap}) without gaining accuracy. A
+post hoc descriptive check supports this only in part: on trading days, a linear regression on the Model~A
+features explains 70--78\% of the variance of lagged orders, active customers and AOV (62--74\% on the test
+period when fitted on earlier data), but only 13--15\% for the lagged cancellation rate (at most 1\% on the
+test period), which yields no significant gain either (Table~\ref{tab:abl}). Redundancy alone therefore does
+not explain the null result.
+% pn: fr_r2_in_3kpi_min_pct fr_r2_in_3kpi_max_pct fr_r2_oos_3kpi_min_pct fr_r2_oos_3kpi_max_pct
+% pn: fr_r2_in_cancel_min_pct fr_r2_in_cancel_max_pct fr_r2_oos_cancel_max_pct
+% source: feature_redundancy.csv (ranges over lags and h=1,7)
 
 The leakage control shows why protocol details matter: with the target day's KPIs a model would reach a MASE
 3.4--4.8 times lower than the legitimate models, and such a result could easily be reported as a success. % leakage_control.csv: leak_ratio_min/max
@@ -325,8 +374,8 @@ revenue and 92.0\% of transaction lines), with one test year that includes one Q
 attempted. LightGBM is weaker than random forest and Ridge at $h=1$ (MASE 0.849 vs.\ 0.752 and 0.796), so its
 % metrics.csv: mase_rev_lightgbm_A_h1, mase_rev_random_forest_A_h1, mase_rev_ridge_A_h1
 ranking should not be generalized; (iii) ML models are re-estimated weekly rather than daily; (iv) identical
-transaction lines were treated as duplicates because the data contain no line numbers; (v) we did not
-estimate the minimum detectable effect;
+transaction lines were treated as duplicates because the data contain no line numbers; (v) the bootstrap
+intervals bound the effect for this test period only;
 (vi) $p$-values for $h=28$ are computed and stored with the results but not interpreted: with 27 equally
 weighted sample autocovariances and 305 forecasts, the protocol variance estimate is unstable. Among the 66
 squared-error comparisons at this horizon (51 main comparisons for the three targets and 15 ablation % dm_variance_diagnostics.csv: dmvar_h28_n_tests, dmvar_h28_n_main, dmvar_h28_n_ablation
@@ -337,8 +386,14 @@ Small positive variance estimates can inflate the magnitude of the test statisti
 fallback to the lag-0 variance. No fallback occurred at $h=1$ or $h=7$;
 % dm_fallback_counts.csv: fallback_h17_total
 a corrected estimator is left for future work; (vii) the feature-group
-ablation, the no-Saturday tests and the Bartlett check were added after the main results; (viii) deep
-learning models were not considered.
+ablation, the no-Saturday tests, the Bartlett check, the closed-day analysis, the bootstrap intervals and the
+feature-redundancy check were added after the main results; in the closed-day analysis one zero-revenue test
+day (Easter Sunday, 24~April~2011) is not a bank holiday, is not covered by the calendar features or the
+rule, and is counted as a trading day; (viii) deep learning models were not considered; (ix) the SARIMA
+optimizer did not report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$; these
+forecasts are used as they are.
+% pn: cd_test_zero_revenue_days_outside_calendar cd_not_converged_sarima cd_n_origins
+% source: closed_days_checks.csv
 
 Model~A's features are a subset of Model~B's. The DM tests were not specifically calibrated for nested
 comparisons involving regularization and repeated estimation. Their non-rejection therefore does not
@@ -347,13 +402,20 @@ establish that the additional KPIs contain no predictive information.
 % =====================================================================================
 \section{Conclusion}
 Under a leakage-safe rolling-origin protocol, ML models forecast daily revenue of an online retailer
-significantly better than a seasonal naive baseline at 1 and 7 days under both squared and absolute error.
-Against ETS, under absolute error 4 of 6 ML configurations are significantly better at 1 day and 6 of 6 at
-7 days; under squared error only random forest with Model~A at 7 days is, and only with Bartlett weights.
+significantly better than a seasonal naive baseline at 1 and 7 days under both squared and absolute error
+(with one exception under a post hoc closed-day rule: LightGBM with Model~A at 7 days under squared error,
+$p=0.051$). Against ETS, the absolute-error advantage in the protocol results (4 of 6 configurations at
+1 day, 6 of 6 at 7 days) disappears once all forecasts are set to zero on Saturdays and bank holidays: no
+configuration is then significantly better, with no consistent advantage at 1 day and a non-significant
+advantage at 7 days.
+% pn: cd_p_holm_se_lightgbmA_vs_sn_h7 n_sig_vs_ets_ae_h1 n_sig_vs_ets_ae_h7 cd_n_sig_vs_ets_ae_h1 cd_n_sig_vs_ets_ae_h7
 Adding lagged
 orders, active customers, AOV and cancellation rate together produced no statistically significant improvement
-at 1 and 7 days for any model and any of the three targets; for revenue, the post hoc ablation that adds one
-group at a time found no significant improvement either. Adding the target day's own KPIs, which are
+at 1 and 7 days for any model and any of the three targets (for revenue, the 95\% intervals exclude gains
+above 3.1--8.4\%, depending on the model); the post hoc ablation that adds one
+group at a time found no significant improvement either.
+% pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct
+Adding the target day's own KPIs, which are
 unavailable at the forecast origin, would lower MASE by a factor of 3.4--4.8. At 28 days the ML models have lower
 MASE than ETS and SARIMA, but the $p$-values at this horizon are not interpreted until a suitable variance
 estimator is used. We recommend that KPI forecasting studies report leakage controls together with feature-group
@@ -362,7 +424,12 @@ protocol on other retail data and at weekly frequency.
 
 % =====================================================================================
 \section*{Acknowledgments}
-The authors thank M.\,Zh.\ Sergaziev for supervision and guidance throughout this research.
+The authors thank M.\,Zh.\ Sergaziev for supervision and guidance throughout this research. The authors
+used Claude (Anthropic) via Claude Code \CHECK[: versions] to develop and review the analysis code and unit
+tests \CHECK[: confirm scope], to review the draft, and to implement the post hoc analyses in
+Sections~\ref{sec:rq1}, \ref{sec:rq2}, \ref{sec:robust} and~\ref{sec:limits}. \CHECK[: state whether and in
+which sections it drafted or edited text] All numbers are produced by the published code; the authors
+verified the code, results and text and take full responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

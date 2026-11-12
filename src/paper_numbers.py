@@ -3,7 +3,11 @@
 Outputs
   results/paper_numbers.csv   key, value, source, description  (the paper cites these keys in % comments)
   paper/tab_mase_revenue.tex  Table: MASE for daily revenue, all models x horizons
-  paper/tab_b_vs_a.tex        Table: Model B vs Model A for daily revenue (MASE change, DM-HLN p, Holm)
+  paper/tab_b_vs_a.tex        Table: Model B vs Model A for daily revenue (MASE change, 95% bootstrap interval)
+
+Keys of the post hoc analyses of 2026-11-12 (closed days, intervals for B vs A, feature redundancy, run time)
+are cited in main.tex as "% pn: key ..."; paper/check_text.py verifies that each such key exists and that its
+value is printed in the same paragraph.
 """
 
 from __future__ import annotations
@@ -285,7 +289,131 @@ def main() -> None:
                                                     & (met.h == 1)].mase.iloc[0]), 3),
         "metrics.csv", "revenue MASE excl. Saturdays, Ridge B, h=1 (lowest on subset)")
 
+    # ---------------- post hoc 2026-11-12: closed days (src/closed_days.py)
+    ml = ["ridge", "random_forest", "lightgbm"]
+    cdc = pd.read_csv(RES / "closed_days_checks.csv").set_index("key")["value"]
+    for k in ["test_n_saturday", "test_n_saturday_zero_revenue", "test_n_bank_holiday",
+              "test_n_bank_holiday_zero_revenue", "test_n_trading", "n_origins", "not_converged_sarima"]:
+        add(f"cd_{k}", int(cdc[k]), "closed_days_checks.csv", "closed-day analysis: " + k)
+    add("cd_test_zero_revenue_days_outside_calendar", cdc["test_zero_revenue_days_outside_calendar"],
+        "closed_days_checks.csv", "zero-revenue test days outside the closed-day calendar (Easter Sunday)")
+    cdm = pd.read_csv(RES / "closed_days_metrics.csv")
+    for h in PAPER_H:
+        x = cdm[cdm.h == h]
+        for m in ["ets", "sarima"]:
+            for variant, tag in [("a_published", "a"), ("b_closed_day_rule", "b")]:
+                v = float(x[(x.variant == variant) & (x.model == m)]["mase"].iloc[0])
+                add(f"cd_mase_{tag}_{m}_h{h}", round(v, 3), "closed_days_metrics.csv", f"revenue MASE, {variant}")
+        xb = x[x.variant == "b_closed_day_rule"]
+        ets_b = float(xb[xb.model == "ets"]["mase"].iloc[0])
+        ml_b = xb[xb.model.isin(ml)]
+        add(f"cd_mase_b_ml_min_h{h}", round(float(ml_b["mase"].min()), 3), "closed_days_metrics.csv",
+            "lowest MASE of the 6 ML configurations under the closed-day rule")
+        add(f"cd_mase_b_ml_max_h{h}", round(float(ml_b["mase"].max()), 3), "closed_days_metrics.csv",
+            "highest MASE of the 6 ML configurations under the closed-day rule")
+        add(f"cd_n_ml_below_ets_b_h{h}", int((ml_b["mase"] < ets_b).sum()), "closed_days_metrics.csv",
+            "ML configurations with lower MASE than ETS under the closed-day rule (of 6)")
+        if h == 1:
+            near = ml_b[ml_b.model.isin(["ridge", "random_forest"])]["mase"]
+            add("cd_ridge_rf_max_gap_vs_ets_b_h1", float(-(-(near - ets_b).abs().max() * 100 // 1) / 100),
+                "closed_days_metrics.csv", "largest |MASE gap| of Ridge and RF (A, B) to ETS under the rule, rounded UP")
+            lg = ml_b[ml_b.model == "lightgbm"]["mase"]
+            add("cd_n_lightgbm_above_ets_b_h1", int((lg > ets_b).sum()), "closed_days_metrics.csv",
+                "LightGBM configurations with higher MASE than ETS under the rule (of 2)")
+    dmr = pd.read_csv(RES / "dm_tests_closed_days_rule.csv")
+    for h in PAPER_H:
+        for loss in ["se", "ae"]:
+            x = dmr[(dmr.h == h) & (dmr.loss == loss)]
+            for fam, tag in [("vs_ets", "ets"), ("vs_seasonal_naive", "sn")]:
+                f = x[x.family == fam]
+                add(f"cd_n_sig_vs_{tag}_{loss}_h{h}", int(((f.p_holm < 0.05) & (f.mean_loss_diff < 0)).sum()),
+                    "dm_tests_closed_days_rule.csv", f"closed-day rule: better than {tag} (Holm, {loss}), of {len(f)}")
+    x = dmr[(dmr.h == 7) & (dmr.loss == "se") & (dmr.family == "vs_seasonal_naive")]
+    add("cd_n_notsig_vs_sn_se_h7", int((x.p_holm >= 0.05).sum()), "dm_tests_closed_days_rule.csv",
+        "closed-day rule: not significant vs seasonal naive, SE, h=7 (of 8)")
+    for m, tag in [("ets[-]", "ets"), ("sarima[-]", "sarima"), ("lightgbm[A]", "lightgbmA")]:
+        add(f"cd_p_holm_se_{tag}_vs_sn_h7", round(float(x[x.model_1 == m].p_holm.iloc[0]), 3),
+            "dm_tests_closed_days_rule.csv", "closed-day rule: Holm p vs seasonal naive, SE, h=7")
+    x = dmr[(dmr.h == 7) & (dmr.loss == "ae") & (dmr.family == "vs_ets")]
+    add("cd_min_p_holm_vs_ets_ae_h7", round(float(x.p_holm.min()), 3), "dm_tests_closed_days_rule.csv",
+        "closed-day rule: smallest Holm p, ML vs ETS, AE, h=7")
+    dty = pd.read_csv(RES / "closed_days_by_daytype.csv")
+    x = dty[(dty.variant == "a_published") & (dty.h == 1) & (dty.day_type == "trading")]
+    add("cd_n_trading_days_daytype_table", int(x["n_days_of_type"].iloc[0]), "closed_days_by_daytype.csv",
+        "test days of calendar type trading")
+    for m, fs in [("ets", "-"), ("sarima", "-"), ("ridge", "A"), ("random_forest", "A")]:
+        v = float(x[(x.model == m) & (x.feature_set == fs)]["mase_within_day_type"].iloc[0])
+        add(f"cd_mase_trading_a_{m}_{fs}_h1", round(v, 3), "closed_days_by_daytype.csv",
+            "MASE within trading days only (mase_within_day_type), published forecasts, h=1")
+
+    # ---------------- post hoc 2026-11-12: no-Saturday tests vs ETS and the role of bank holidays
+    for h in PAPER_H:
+        f = dns[(dns.target == "revenue") & (dns.h == h) & (dns.loss == "ae") & (dns.family == "vs_ets")]
+        add(f"n_sig_vs_ets_nosat_ae_h{h}", int(((f.p_holm < 0.05) & (f.mean_loss_diff < 0)).sum()),
+            "dm_tests_no_saturdays.csv", f"excl. Saturdays: ML better than ETS (Holm, AE), of {len(f)}")
+    nsc = pd.read_csv(RES / "closed_days_no_saturday_check.csv")
+    x = nsc[(nsc.h == 7) & (nsc.loss == "ae")]
+    for subset, tag in [("no_saturdays_no_bank_holidays", "no_bh"), ("no_saturdays_no_uncovered_zero_days", "no_easter")]:
+        f = x[x.subset == subset]
+        add(f"nosat_{tag}_n_sig_vs_ets_ae_h7", int(((f.p_holm < 0.05) & (f.mean_loss_diff < 0)).sum()),
+            "closed_days_no_saturday_check.csv", f"{subset}: ML better than ETS (Holm, AE), h=7, of {len(f)}")
+    f = x[x.subset == "no_saturdays"]
+    add("nosat_n_bank_holidays", int(f["n_bank_holidays_in_subset"].iloc[0]), "closed_days_no_saturday_check.csv",
+        "bank holidays in the no-Saturday subset")
+    share = f["share_of_summed_loss_diff_on_bank_holidays_pct"]
+    add("nosat_bh_share_h7_min_pct", round(float(share.min()), 0), "closed_days_no_saturday_check.csv",
+        "min share of the summed AE difference (ML minus ETS) on bank holidays, h=7")
+    add("nosat_bh_share_h7_max_pct", round(float(share.max()), 0), "closed_days_no_saturday_check.csv",
+        "max share of the summed AE difference (ML minus ETS) on bank holidays, h=7")
+
+    # ---------------- post hoc 2026-11-12: block-bootstrap intervals for B vs A (src/ci_b_minus_a.py)
+    ci = pd.read_csv(RES / "ci_b_minus_a.csv")
+    ci = ci[(ci.metric == "mase") & (ci.block_role == "primary")]
+    for variant, tag in [("a_published", "a"), ("b_closed_day_rule", "b")]:
+        x = ci[ci.variant == variant]
+        for r in x.itertuples():
+            for col in ["change_pct", "ci_lo_pct", "ci_hi_pct"]:
+                add(f"ci_{tag}_{r.model}_h{r.h}_{col}", round(float(getattr(r, col)), 1) + 0.0, "ci_b_minus_a.csv",  # no "-0.0"
+                    f"B vs A, MASE, {variant}: {col}")
+        add(f"ci_{tag}_n_intervals", len(x), "ci_b_minus_a.csv", f"{variant}: intervals (3 models x h=1,7)")
+        add(f"ci_{tag}_n_intervals_including_zero", int(((x.ci_lo_pct < 0) & (x.ci_hi_pct > 0)).sum()),
+            "ci_b_minus_a.csv", f"{variant}: 95% intervals that include zero")
+        add(f"ci_{tag}_lo_min_pct", round(float(x.ci_lo_pct.min()), 1), "ci_b_minus_a.csv", f"{variant}: lowest lower bound")
+        add(f"ci_{tag}_lo_max_pct", round(float(x.ci_lo_pct.max()), 1), "ci_b_minus_a.csv", f"{variant}: highest lower bound")
+    xa = ci[ci.variant == "a_published"]
+    gains = {m: round(float(-xa[xa.model == m].ci_lo_pct.min()), 1) for m in ml}
+    for m in ml:
+        add(f"ci_a_max_excluded_gain_{m}_pct", gains[m], "ci_b_minus_a.csv",
+            "published forecasts: gains larger than this are outside the 95% interval at h=1 and h=7")
+    add("ci_a_max_excluded_gain_min_pct", min(gains.values()), "ci_b_minus_a.csv", "smallest of the three bounds")
+    add("ci_a_max_excluded_gain_max_pct", max(gains.values()), "ci_b_minus_a.csv", "largest of the three bounds")
+    for h in PAPER_H:
+        add(f"ci_block_length_h{h}", int(xa[xa.h == h].block_length_days.iloc[0]), "ci_b_minus_a.csv", "block length, days")
+    add("ci_n_resamples", int(xa.n_resamples.iloc[0]), "ci_b_minus_a.csv", "bootstrap resamples")
+    brev = ba[(ba.target == "revenue") & ba.h.isin(PAPER_H)]
+    add("p_holm_b_vs_a_rev_h17_min", round(float(brev.p_holm.min()), 3), "dm_tests.csv",
+        "smallest Holm p, B vs A, revenue, h=1,7, SE and AE")
+
+    # ---------------- post hoc 2026-11-12: linear redundancy of the lagged drivers (src/feature_redundancy.py)
+    fr = pd.read_csv(RES / "feature_redundancy.csv")
+    three = fr[fr.driver_kpi.isin(["orders", "active_customers", "aov"])]
+    canc = fr[fr.driver_kpi == "cancellation_rate"]
+    for frame, tag in [(three, "3kpi"), (canc, "cancel")]:
+        for col, ctag in [("r2_in_sample_all_trading_days", "in"), ("r2_out_of_sample_test_period", "oos")]:
+            add(f"fr_r2_{ctag}_{tag}_min_pct", round(100 * float(frame[col].min()), 0), "feature_redundancy.csv",
+                f"min of {col} over lags and h=1,7, in %")
+            add(f"fr_r2_{ctag}_{tag}_max_pct", round(100 * float(frame[col].max()), 0), "feature_redundancy.csv",
+                f"max of {col} over lags and h=1,7, in %")
+
+    # ---------------- run time (results/run_all_log.csv of the logged full run)
+    rl = pd.read_csv(RES / "run_all_log.csv").set_index("step")["seconds"]
+    # one decimal as logged: no rounding of x.5 values; the paper states which part of the pipeline was timed
+    add("runtime_backtest_s", round(float(rl["backtest"]), 1), "run_all_log.csv", "step backtest, seconds")
+    add("runtime_run_all_total_s", round(float(rl["TOTAL"]), 1), "run_all_log.csv",
+        "TOTAL of run_all.py (all steps incl. ablation, closed-day analyses, tables, figures, PDF build, tests), seconds")
+
     out = pd.DataFrame(rows)
+    assert out["key"].is_unique, "duplicate keys in paper_numbers"
     out.to_csv(RES / "paper_numbers.csv", index=False)
 
     # ---------------- Table: ablation
@@ -337,23 +465,27 @@ def main() -> None:
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     (PAPER / "tab_mase_revenue.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # ---------------- Table: B vs A for revenue
-    d = ba[ba.target == "revenue"].copy()
-    d["model"] = d["model_1"].str.replace(r"\[B\]", "", regex=True)
-    lines = [r"% Generated by src/paper_numbers.py from results/metrics.csv and results/dm_tests.csv",
+    # ---------------- Table: B vs A for revenue (point estimate and post hoc block-bootstrap interval)
+    cia = xa.set_index(["h", "model"])
+    lines = [r"% Generated by src/paper_numbers.py from results/metrics.csv, results/ci_b_minus_a.csv and "
+             r"results/dm_tests.csv",
              r"\begin{table}[t]", r"\centering",
              r"\caption{Model B (with lagged driver KPIs) vs Model A for daily revenue. $\Delta$MASE $=$ "
-             r"(B$-$A)/A; $p$: DM-HLN, Holm-adjusted within each target $\times$ horizon $\times$ comparison "
-             r"type $\times$ loss family (3 tests: one per model); SE and AE loss.}",
-             r"\label{tab:bva}", r"\begin{tabular}{llrcc}", r"\toprule",
-             r"$h$ & Model & $\Delta$MASE, \% & $p_{\mathrm{SE}}$ & $p_{\mathrm{AE}}$ \\", r"\midrule"]
+             r"(B$-$A)/A. 95\% CI: circular block bootstrap (blocks of "
+             + f"{int(cia.at[(1, 'ridge'), 'block_length_days'])} days at $h=1$ and "
+             + f"{int(cia.at[(7, 'ridge'), 'block_length_days'])} days at $h=7$; "
+             + f"{int(xa.n_resamples.iloc[0]):,}".replace(",", "{,}") + r" resamples), post hoc. No comparison "
+             r"is significant (DM-HLN with Holm adjustment, both losses, all $p\ge"
+             + f"{float(brev.p_holm.min()):.3f}" + r"$).}",
+             r"\label{tab:bva}", r"\begin{tabular}{llrc}", r"\toprule",
+             r"$h$ & Model & $\Delta$MASE, \% & 95\% CI, \% \\", r"\midrule"]
     for h in PAPER_H:
-        for m in ["ridge", "random_forest", "lightgbm"]:
-            pse = d[(d.h == h) & (d.model == m) & (d.loss == "se")]["p_holm"].iloc[0]
-            pae = d[(d.h == h) & (d.model == m) & (d.loss == "ae")]["p_holm"].iloc[0]
+        for m in ml:
             dv = round(float(rel.loc[("revenue", h, m)]), 1)
+            r = cia.loc[(h, m)]
+            assert abs(float(r.change_pct) - float(rel.loc[("revenue", h, m)])) < 0.01, "CI file and metrics disagree"
             ds = "0.0" if dv == 0 else f"{dv:+.1f}"
-            lines.append(f"{h} & {LABEL[m]} & {ds} & {pse:.3f} & {pae:.3f}" + r" \\")
+            lines.append(f"{h} & {LABEL[m]} & {ds} & $[{r.ci_lo_pct:+.1f},\\ {r.ci_hi_pct:+.1f}]$" + r" \\")
         if h != PAPER_H[-1]:
             lines.append(r"\addlinespace")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]

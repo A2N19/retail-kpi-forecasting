@@ -1,4 +1,4 @@
-"""Compare the visible text of main.tex with the text extracted from main.pdf.
+r"""Compare the visible text of main.tex with the text extracted from main.pdf.
 
 Checks
  1. inline % comments whose tail is prose (text after the last source-like token) -> possibly hidden text;
@@ -7,10 +7,18 @@ Checks
  3. float captions (tables, figures) whose words are not found as a contiguous run in the PDF
  4. 6-word sequences repeated within 40 words in the .tex visible text (accidental duplicates)
  5. 6-word sequences repeated in the PDF body more often than in the .tex running text
+ 6. unresolved citations or references
+ 7. numbers tagged "% pn: key ..." (comment on its own line): every key must exist in results/paper_numbers.csv
+    and its value must be printed in the same paragraph of main.tex (sign ignored; counts up to ten may be
+    written as words). Only tagged numbers are checked; older "% file.csv: key" comments are not parsed.
+ 8. submission markers: \CHECK / \REFNEEDED (rendered "[CHECK: ...]", "[REF NEEDED: ...]") anywhere in the visible
+    text of main.tex or in the PDF, and red colour (\textcolor, \color) in the Acknowledgments. Printed as a
+    WARNING by default; with --submission they count as problems (exit code 1).
 
 Text extraction uses pypdf (pdftotext/poppler is not installed). Ligatures are expanded; words are lowercased,
 hyphens removed and only alphabetic tokens of length >= 3 kept, so hyphenation and math cause no false alarms.
-Usage: .venv/Scripts/python.exe paper/check_text.py   (exit code 1 if a problem is found)
+Usage: .venv/Scripts/python.exe paper/check_text.py [--pdf other.pdf] [--submission]
+(exit code 1 if a problem is found)
 """
 
 from __future__ import annotations
@@ -101,12 +109,88 @@ def contains_run(hay: list[str], needle: list[str]) -> bool:
     return (" " + " ".join(needle) + " ") in (" " + s + " ")
 
 
-def main() -> int:
+PN_RE = re.compile(r"^\s*%\s*pn:\s*(.+)$")
+NUMBER_WORDS = {0: ("no", "none", "zero"), 1: ("one",), 2: ("two", "both"), 3: ("three",), 4: ("four",),
+                5: ("five",), 6: ("six",), 7: ("seven",), 8: ("eight",), 9: ("nine",), 10: ("ten",)}
+
+
+def value_is_printed(value: str, text: str) -> bool:
+    """True if the numeric value (sign ignored) appears in the visible text; non-numeric values are not checked."""
+    try:
+        a = abs(float(value))
+    except ValueError:
+        return True
+    forms = {f"{a:.{d}f}" for d in range(4) if round(a, d) == a}
+    if any(re.search(r"(?<![\d.])" + re.escape(f) + r"(?![\d])(?!\.\d)", text) for f in forms):
+        return True
+    return a == int(a) and any(re.search(rf"\b{w}\b", text, re.I) for w in NUMBER_WORDS.get(int(a), ()))
+
+
+def check_paper_numbers() -> list[str]:
+    """Check 7: tagged numbers of main.tex against results/paper_numbers.csv."""
+    import csv
+
+    with open(PAPER.parent / "results" / "paper_numbers.csv", encoding="utf-8", newline="") as fh:
+        numbers = {r["key"]: r["value"] for r in csv.DictReader(fh)}
+    problems, para, keys = [], [], []
+
+    def flush() -> None:
+        text = " ".join(para).replace("{,}", "")
+        for line_no, key in keys:
+            if key not in numbers:
+                problems.append(f"main.tex:{line_no}: key not in paper_numbers.csv: {key}")
+            elif not value_is_printed(numbers[key], text):
+                problems.append(f"main.tex:{line_no}: value {numbers[key]} of {key} is not printed in this paragraph")
+        para.clear()
+        keys.clear()
+
+    for i, raw in enumerate((PAPER / "main.tex").read_text(encoding="utf-8").splitlines(), 1):
+        if not raw.strip():
+            flush()
+            continue
+        m = PN_RE.match(raw)
+        if m:
+            keys.extend((i, k) for k in re.split(r"[\s,]+", m.group(1).strip()) if k)
+        else:
+            para.append(strip_comment(raw)[0])
+    flush()
+    return problems
+
+
+MARKER_RE = re.compile(r"\\(CHECK|REFNEEDED)\b|\[CHECK|\[REF NEEDED")
+RED_RE = re.compile(r"\\(textcolor|color)\s*\{red\}|\\(CHECK|REFNEEDED)\b")
+
+
+def submission_markers(tex_lines: list[str], pdf_text: str = "") -> list[str]:
+    r"""Unresolved author markers: \CHECK / \REFNEEDED in the visible text, red colour in the Acknowledgments,
+    and "[CHECK" / "[REF NEEDED" in the PDF text. Comments and the preamble (macro definitions) are ignored."""
+    found, inside, ack = [], False, False
+    for i, raw in enumerate(tex_lines, 1):
+        if r"\begin{document}" in raw:
+            inside = True
+            continue
+        if not inside:
+            continue
+        vis = strip_comment(raw)[0]
+        if re.search(r"\\section\*?\{Acknowledg", vis):
+            ack = True
+        elif re.search(r"\\(section|bibliographystyle|bibliography)\b", vis):
+            ack = False
+        if MARKER_RE.search(vis):
+            found.append(f"main.tex:{i}: unresolved marker: {vis.strip()[:90]}")
+        if ack and RED_RE.search(vis) and not MARKER_RE.search(vis):
+            found.append(f"main.tex:{i}: red colour in the Acknowledgments: {vis.strip()[:90]}")
+    for m in re.finditer(r"\[(CHECK|REF NEEDED)[^\]]*\]?", pdf_text):
+        found.append("PDF: " + " ".join(m.group(0).split())[:60])
+    return found
+
+
+def main(pdf_path: Path | None = None, submission: bool = False) -> int:
     tex, flagged = read_tex()
     floats = [m.group(0) for m in FLOAT_RE.finditer(tex)]
     running = FLOAT_RE.sub(" ", tex)
     tw = tex_to_words(running)
-    pdf = norm("\n".join(p.extract_text() for p in PdfReader(PAPER / "main.pdf").pages))
+    pdf = norm("\n".join(p.extract_text() for p in PdfReader(pdf_path or PAPER / "main.pdf").pages))
     body_pdf = re.split(r"\nREFERENCES\n", pdf)[0]
     pw_all, pw = words(pdf), words(body_pdf)
     problems = 0
@@ -161,9 +245,23 @@ def main() -> int:
     unresolved += [f"\\cite key missing in references.bib: {k}" for k in sorted(keys) if f"{{{k}," not in bib]
     report("6) Unresolved citations or references:", unresolved)
 
+    report("7) Tagged numbers (% pn: key) missing from paper_numbers.csv or not printed in their paragraph:",
+           check_paper_numbers())
+
+    markers = submission_markers((PAPER / "main.tex").read_text(encoding="utf-8").splitlines(), pdf)
+    if submission:
+        report("8) Unresolved markers (--submission: must be none):", markers)
+    else:
+        print("8) Unresolved markers (warning only; --submission makes them fail):")
+        for it in markers:
+            print("   WARNING " + it)
+        if not markers:
+            print("   none")
+
     print(f"running-text words: tex {len(tw)}, pdf body {len(pw)}; problems: {problems}")
     return 1 if problems else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(Path(sys.argv[sys.argv.index("--pdf") + 1]) if "--pdf" in sys.argv else None,
+                  submission="--submission" in sys.argv))

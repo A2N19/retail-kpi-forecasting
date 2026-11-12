@@ -79,8 +79,8 @@ h,model,feature_set,loss,kernel,family,n,mean_loss_diff,dm_hln,p_value,variance_
 7,lightgbm,B,se,bartlett,ablation_vs_A,305,-4241643.939905,-0.457657,0.647526,ok,1.0
 7,lightgbm,B,ae,rectangular,ablation_vs_A,305,-270.832824,-1.163785,0.245424,ok,1.0
 7,lightgbm,B,ae,bartlett,ablation_vs_A,305,-270.832824,-1.118311,0.264317,ok,1.0
-7,random_forest,A+orders,se,rectangular,ablation_vs_A,305,1928590.05429,0.458231,0.647114,ok,1.0
-7,random_forest,A+orders,se,bartlett,ablation_vs_A,305,1928590.05429,0.432217,0.66589,ok,1.0
+7,random_forest,A+orders,se,rectangular,ablation_vs_A,305,1928590.054291,0.458231,0.647114,ok,1.0
+7,random_forest,A+orders,se,bartlett,ablation_vs_A,305,1928590.054291,0.432217,0.66589,ok,1.0
 7,random_forest,A+orders,ae,rectangular,ablation_vs_A,305,-24.049346,-0.248628,0.803817,ok,1.0
 7,random_forest,A+orders,ae,bartlett,ablation_vs_A,305,-24.049346,-0.210089,0.833739,ok,1.0
 7,random_forest,A+active_customers,se,rectangular,ablation_vs_A,305,-4086220.369804,-0.995668,0.320204,ok,1.0

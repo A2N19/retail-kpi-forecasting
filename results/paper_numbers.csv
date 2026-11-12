@@ -193,3 +193,115 @@ dmvar_h28_n_negative_se,1,dm_variance_diagnostics.csv,rect variance <= 0 (SE)
 fallback_h28_ae,2,dm_fallback_counts.csv,"negative rect variance, AE loss, h=28 (all sources)"
 fallback_h17_total,0,dm_fallback_counts.csv,"negative-variance fallbacks at h=1,7 (all sources, both losses)"
 mase_rev_nosat_ridgeB_h1,0.844,metrics.csv,"revenue MASE excl. Saturdays, Ridge B, h=1 (lowest on subset)"
+cd_test_n_saturday,43,closed_days_checks.csv,closed-day analysis: test_n_saturday
+cd_test_n_saturday_zero_revenue,43,closed_days_checks.csv,closed-day analysis: test_n_saturday_zero_revenue
+cd_test_n_bank_holiday,6,closed_days_checks.csv,closed-day analysis: test_n_bank_holiday
+cd_test_n_bank_holiday_zero_revenue,6,closed_days_checks.csv,closed-day analysis: test_n_bank_holiday_zero_revenue
+cd_test_n_trading,256,closed_days_checks.csv,closed-day analysis: test_n_trading
+cd_n_origins,311,closed_days_checks.csv,closed-day analysis: n_origins
+cd_not_converged_sarima,35,closed_days_checks.csv,closed-day analysis: not_converged_sarima
+cd_test_zero_revenue_days_outside_calendar,2011-04-24,closed_days_checks.csv,zero-revenue test days outside the closed-day calendar (Easter Sunday)
+cd_mase_a_ets_h1,0.872,closed_days_metrics.csv,"revenue MASE, a_published"
+cd_mase_b_ets_h1,0.734,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_mase_a_sarima_h1,0.838,closed_days_metrics.csv,"revenue MASE, a_published"
+cd_mase_b_sarima_h1,0.717,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_mase_b_ml_min_h1,0.716,closed_days_metrics.csv,lowest MASE of the 6 ML configurations under the closed-day rule
+cd_mase_b_ml_max_h1,0.801,closed_days_metrics.csv,highest MASE of the 6 ML configurations under the closed-day rule
+cd_n_ml_below_ets_b_h1,4,closed_days_metrics.csv,ML configurations with lower MASE than ETS under the closed-day rule (of 6)
+cd_ridge_rf_max_gap_vs_ets_b_h1,0.02,closed_days_metrics.csv,"largest |MASE gap| of Ridge and RF (A, B) to ETS under the rule, rounded UP"
+cd_n_lightgbm_above_ets_b_h1,2,closed_days_metrics.csv,LightGBM configurations with higher MASE than ETS under the rule (of 2)
+cd_mase_a_ets_h7,0.915,closed_days_metrics.csv,"revenue MASE, a_published"
+cd_mase_b_ets_h7,0.798,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_mase_a_sarima_h7,0.861,closed_days_metrics.csv,"revenue MASE, a_published"
+cd_mase_b_sarima_h7,0.778,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_mase_b_ml_min_h7,0.722,closed_days_metrics.csv,lowest MASE of the 6 ML configurations under the closed-day rule
+cd_mase_b_ml_max_h7,0.752,closed_days_metrics.csv,highest MASE of the 6 ML configurations under the closed-day rule
+cd_n_ml_below_ets_b_h7,6,closed_days_metrics.csv,ML configurations with lower MASE than ETS under the closed-day rule (of 6)
+cd_n_sig_vs_ets_se_h1,0,dm_tests_closed_days_rule.csv,"closed-day rule: better than ets (Holm, se), of 6"
+cd_n_sig_vs_sn_se_h1,8,dm_tests_closed_days_rule.csv,"closed-day rule: better than sn (Holm, se), of 8"
+cd_n_sig_vs_ets_ae_h1,0,dm_tests_closed_days_rule.csv,"closed-day rule: better than ets (Holm, ae), of 6"
+cd_n_sig_vs_sn_ae_h1,8,dm_tests_closed_days_rule.csv,"closed-day rule: better than sn (Holm, ae), of 8"
+cd_n_sig_vs_ets_se_h7,0,dm_tests_closed_days_rule.csv,"closed-day rule: better than ets (Holm, se), of 6"
+cd_n_sig_vs_sn_se_h7,5,dm_tests_closed_days_rule.csv,"closed-day rule: better than sn (Holm, se), of 8"
+cd_n_sig_vs_ets_ae_h7,0,dm_tests_closed_days_rule.csv,"closed-day rule: better than ets (Holm, ae), of 6"
+cd_n_sig_vs_sn_ae_h7,8,dm_tests_closed_days_rule.csv,"closed-day rule: better than sn (Holm, ae), of 8"
+cd_n_notsig_vs_sn_se_h7,3,dm_tests_closed_days_rule.csv,"closed-day rule: not significant vs seasonal naive, SE, h=7 (of 8)"
+cd_p_holm_se_ets_vs_sn_h7,0.051,dm_tests_closed_days_rule.csv,"closed-day rule: Holm p vs seasonal naive, SE, h=7"
+cd_p_holm_se_sarima_vs_sn_h7,0.051,dm_tests_closed_days_rule.csv,"closed-day rule: Holm p vs seasonal naive, SE, h=7"
+cd_p_holm_se_lightgbmA_vs_sn_h7,0.051,dm_tests_closed_days_rule.csv,"closed-day rule: Holm p vs seasonal naive, SE, h=7"
+cd_min_p_holm_vs_ets_ae_h7,0.141,dm_tests_closed_days_rule.csv,"closed-day rule: smallest Holm p, ML vs ETS, AE, h=7"
+cd_n_trading_days_daytype_table,256,closed_days_by_daytype.csv,test days of calendar type trading
+cd_mase_trading_a_ets_-_h1,0.875,closed_days_by_daytype.csv,"MASE within trading days only (mase_within_day_type), published forecasts, h=1"
+cd_mase_trading_a_sarima_-_h1,0.855,closed_days_by_daytype.csv,"MASE within trading days only (mase_within_day_type), published forecasts, h=1"
+cd_mase_trading_a_ridge_A_h1,0.859,closed_days_by_daytype.csv,"MASE within trading days only (mase_within_day_type), published forecasts, h=1"
+cd_mase_trading_a_random_forest_A_h1,0.867,closed_days_by_daytype.csv,"MASE within trading days only (mase_within_day_type), published forecasts, h=1"
+n_sig_vs_ets_nosat_ae_h1,0,dm_tests_no_saturdays.csv,"excl. Saturdays: ML better than ETS (Holm, AE), of 6"
+n_sig_vs_ets_nosat_ae_h7,3,dm_tests_no_saturdays.csv,"excl. Saturdays: ML better than ETS (Holm, AE), of 6"
+nosat_no_bh_n_sig_vs_ets_ae_h7,0,closed_days_no_saturday_check.csv,"no_saturdays_no_bank_holidays: ML better than ETS (Holm, AE), h=7, of 6"
+nosat_no_easter_n_sig_vs_ets_ae_h7,3,closed_days_no_saturday_check.csv,"no_saturdays_no_uncovered_zero_days: ML better than ETS (Holm, AE), h=7, of 6"
+nosat_n_bank_holidays,6,closed_days_no_saturday_check.csv,bank holidays in the no-Saturday subset
+nosat_bh_share_h7_min_pct,16.0,closed_days_no_saturday_check.csv,"min share of the summed AE difference (ML minus ETS) on bank holidays, h=7"
+nosat_bh_share_h7_max_pct,40.0,closed_days_no_saturday_check.csv,"max share of the summed AE difference (ML minus ETS) on bank holidays, h=7"
+ci_a_ridge_h1_change_pct,-0.5,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_ridge_h1_ci_lo_pct,-3.1,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_ridge_h1_ci_hi_pct,2.2,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_random_forest_h1_change_pct,0.3,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_random_forest_h1_ci_lo_pct,-3.0,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_random_forest_h1_ci_hi_pct,3.8,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_lightgbm_h1_change_pct,-1.9,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_lightgbm_h1_ci_lo_pct,-7.2,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_lightgbm_h1_ci_hi_pct,3.4,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_ridge_h7_change_pct,0.6,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_ridge_h7_ci_lo_pct,-2.0,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_ridge_h7_ci_hi_pct,3.2,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_random_forest_h7_change_pct,0.0,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_random_forest_h7_ci_lo_pct,-4.3,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_random_forest_h7_ci_hi_pct,4.4,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_lightgbm_h7_change_pct,-3.2,ci_b_minus_a.csv,"B vs A, MASE, a_published: change_pct"
+ci_a_lightgbm_h7_ci_lo_pct,-8.4,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_lo_pct"
+ci_a_lightgbm_h7_ci_hi_pct,2.4,ci_b_minus_a.csv,"B vs A, MASE, a_published: ci_hi_pct"
+ci_a_n_intervals,6,ci_b_minus_a.csv,"a_published: intervals (3 models x h=1,7)"
+ci_a_n_intervals_including_zero,6,ci_b_minus_a.csv,a_published: 95% intervals that include zero
+ci_a_lo_min_pct,-8.4,ci_b_minus_a.csv,a_published: lowest lower bound
+ci_a_lo_max_pct,-2.0,ci_b_minus_a.csv,a_published: highest lower bound
+ci_b_ridge_h1_change_pct,-0.7,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_ridge_h1_ci_lo_pct,-3.6,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_ridge_h1_ci_hi_pct,2.4,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_random_forest_h1_change_pct,-0.5,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_random_forest_h1_ci_lo_pct,-3.8,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_random_forest_h1_ci_hi_pct,2.9,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_lightgbm_h1_change_pct,-1.6,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_lightgbm_h1_ci_lo_pct,-7.4,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_lightgbm_h1_ci_hi_pct,4.0,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_ridge_h7_change_pct,-0.1,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_ridge_h7_ci_lo_pct,-2.7,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_ridge_h7_ci_hi_pct,2.5,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_random_forest_h7_change_pct,-0.2,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_random_forest_h7_ci_lo_pct,-4.5,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_random_forest_h7_ci_hi_pct,4.4,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_lightgbm_h7_change_pct,-4.0,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: change_pct"
+ci_b_lightgbm_h7_ci_lo_pct,-9.5,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_lo_pct"
+ci_b_lightgbm_h7_ci_hi_pct,1.9,ci_b_minus_a.csv,"B vs A, MASE, b_closed_day_rule: ci_hi_pct"
+ci_b_n_intervals,6,ci_b_minus_a.csv,"b_closed_day_rule: intervals (3 models x h=1,7)"
+ci_b_n_intervals_including_zero,6,ci_b_minus_a.csv,b_closed_day_rule: 95% intervals that include zero
+ci_b_lo_min_pct,-9.5,ci_b_minus_a.csv,b_closed_day_rule: lowest lower bound
+ci_b_lo_max_pct,-2.7,ci_b_minus_a.csv,b_closed_day_rule: highest lower bound
+ci_a_max_excluded_gain_ridge_pct,3.1,ci_b_minus_a.csv,published forecasts: gains larger than this are outside the 95% interval at h=1 and h=7
+ci_a_max_excluded_gain_random_forest_pct,4.3,ci_b_minus_a.csv,published forecasts: gains larger than this are outside the 95% interval at h=1 and h=7
+ci_a_max_excluded_gain_lightgbm_pct,8.4,ci_b_minus_a.csv,published forecasts: gains larger than this are outside the 95% interval at h=1 and h=7
+ci_a_max_excluded_gain_min_pct,3.1,ci_b_minus_a.csv,smallest of the three bounds
+ci_a_max_excluded_gain_max_pct,8.4,ci_b_minus_a.csv,largest of the three bounds
+ci_block_length_h1,7,ci_b_minus_a.csv,"block length, days"
+ci_block_length_h7,14,ci_b_minus_a.csv,"block length, days"
+ci_n_resamples,10000,ci_b_minus_a.csv,bootstrap resamples
+p_holm_b_vs_a_rev_h17_min,0.736,dm_tests.csv,"smallest Holm p, B vs A, revenue, h=1,7, SE and AE"
+fr_r2_in_3kpi_min_pct,70.0,feature_redundancy.csv,"min of r2_in_sample_all_trading_days over lags and h=1,7, in %"
+fr_r2_in_3kpi_max_pct,78.0,feature_redundancy.csv,"max of r2_in_sample_all_trading_days over lags and h=1,7, in %"
+fr_r2_oos_3kpi_min_pct,62.0,feature_redundancy.csv,"min of r2_out_of_sample_test_period over lags and h=1,7, in %"
+fr_r2_oos_3kpi_max_pct,74.0,feature_redundancy.csv,"max of r2_out_of_sample_test_period over lags and h=1,7, in %"
+fr_r2_in_cancel_min_pct,13.0,feature_redundancy.csv,"min of r2_in_sample_all_trading_days over lags and h=1,7, in %"
+fr_r2_in_cancel_max_pct,15.0,feature_redundancy.csv,"max of r2_in_sample_all_trading_days over lags and h=1,7, in %"
+fr_r2_oos_cancel_min_pct,-9.0,feature_redundancy.csv,"min of r2_out_of_sample_test_period over lags and h=1,7, in %"
+fr_r2_oos_cancel_max_pct,1.0,feature_redundancy.csv,"max of r2_out_of_sample_test_period over lags and h=1,7, in %"
+runtime_backtest_s,365.9,run_all_log.csv,"step backtest, seconds"
+runtime_run_all_total_s,702.5,run_all_log.csv,"TOTAL of run_all.py (all steps incl. ablation, closed-day analyses, tables, figures, PDF build, tests), seconds"

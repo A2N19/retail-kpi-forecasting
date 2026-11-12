@@ -33,6 +33,9 @@ STEPS = [
     ("ablation", lambda m: m.main()),
     ("dm_variance_diagnostics", lambda m: m.main()),
     ("dm_fallback_report", lambda m: m.main()),
+    ("closed_days", lambda m: m.main()),  # post hoc sensitivity analysis (2026-11-12); writes new files only
+    ("ci_b_minus_a", lambda m: m.main()),  # post hoc block-bootstrap intervals for B vs A (2026-11-12)
+    ("feature_redundancy", lambda m: m.main()),  # post hoc descriptive table (2026-11-12); writes a new file only
     ("figures", lambda m: m.main()),
     ("prediction_figures", lambda m: m.main()),
     ("paper_numbers", lambda m: m.main()),

@@ -17,6 +17,19 @@ meta:
       why: >
         at h=28 (n=305) the rectangular-kernel variance is strongly downward-biased (ratio to lag-0
         variance down to 0.03), which inflates significance; the protocol test remains primary"
+    - date: "2026-11-12"
+      what: "Post hoc sensitivity analysis, conducted after the results were seen: closed days (src/closed_days.py)"
+      why: >
+        external review: ML models receive calendar features, ETS and SARIMA do not, so the RQ1 comparison may be
+        driven by Saturdays and bank holidays; specification in the block post_hoc_2026_11_12 at the end of this
+        file; the frozen settings and all existing result files are NOT changed
+    - date: "2026-11-12"
+      what: >
+        Post hoc, after the results were seen: block-bootstrap intervals for Model B vs Model A
+        (src/ci_b_minus_a.py) and a descriptive feature-redundancy table (src/feature_redundancy.py)
+      why: >
+        the Holm-adjusted p-values of 1.000 do not bound the effect (limitation v of the paper); the paper
+        states the redundancy hypothesis without checking it; specification in the block post_hoc_2026_11_12
 
 seed: 42
 
@@ -113,3 +126,145 @@ significance:
 explainability:
   shap: "TreeExplainer on each out-of-sample LightGBM forecast, mean |SHAP| aggregated by feature group"
   permutation_importance: "group permutation, model fitted at first test origin, MAE increase on test period"
+
+# =====================================================================================================
+# 2026-11-12, post hoc sensitivity analysis (conducted AFTER the results were seen).
+# Nothing above this line was changed by this block. No existing result file is modified: the analyses
+# read results/predictions.csv and write new files only. The specification below was written before
+# the analysis code was run; the idea itself comes from looking at the results (external review).
+# =====================================================================================================
+post_hoc_2026_11_12:
+  status: "post hoc sensitivity analysis, conducted after the results were seen"
+  closed_days:
+    module: src/closed_days.py
+    motivation: >
+      The test period contains Saturdays and bank holidays with zero revenue. The ML models receive calendar
+      features (day of week, bank holiday); ETS and SARIMA do not. The published RQ1 comparison may therefore
+      reflect access to the calendar rather than the model class.
+    target: revenue
+    horizons: [1, 7]
+    closed_day_calendar: >
+      Saturdays and England & Wales bank holidays (features.UK_BANK_HOLIDAYS). A function of the target date
+      only, known in advance; identical to the Model A calendar features cal_dow_5 OR cal_holiday. Other
+      zero-revenue days (e.g. Easter Sunday) are NOT part of the calendar.
+    day_types: "saturday, bank_holiday, trading (= every other calendar day), defined by the calendar, not by revenue"
+    variants:
+      a_published: "forecasts of results/predictions.csv, unchanged"
+      b_closed_day_rule: >
+        applied identically to every model: forecast = 0 on closed-calendar days; negative forecasts clipped
+        to 0 on all days. No model is re-estimated.
+      c_calendar_aware_sarima: >
+        rule b applied to SARIMA forecasts re-estimated with access to the closed-day calendar. Same orders
+        (1,0,1)(0,1,1)_7, same estimator, same origins, re-estimated at every origin.
+        Primary: sarima_cal_missing = closed-calendar days treated as missing observations (the model is
+        estimated on the remaining days only; the 7-day calendar and all origins stay aligned).
+        Cross-check: sarimax_holiday_exog = bank-holiday indicator as exogenous regressor (a Saturday
+        indicator is collinear with the seasonal difference and is not used).
+        ETS has no variant c: the protocol ETS (statsmodels holtwinters) does not accept missing values and
+        the state-space ETS is a different estimator, which would confound calendar access with the estimator.
+    mase_denominator: >
+      unchanged and identical in all variants: per forecast origin, in-sample MAE of the seasonal naive
+      (lag 7) on the calendar series y[<= origin] (column scale of results/predictions.csv)
+    metrics: [mase, mae, rmse, wape]
+    significance:
+      variant: b_closed_day_rule   # variants a (already tested) and c are not tested here; c is descriptive
+      test: "DM-HLN, protocol variance (autocovariances up to lag h-1, equal weights), as in the main tests"
+      losses: [se, ae]
+      families: "horizon x comparison type x loss; Holm within family"
+      comparisons:
+        vs_ets: "6 ML configurations vs ETS"
+        vs_sarima: "6 ML configurations vs SARIMA"
+        B_vs_A: "Model B vs Model A, 3 ML models"
+        vs_seasonal_naive: >
+          ETS, SARIMA and 6 ML configurations vs seasonal naive, one Holm family of 8 tests as in the main
+          tests. ADDED on 2026-11-12 after the first tables of this analysis had been seen (author's request);
+          the Holm families above are not affected.
+    no_saturday_check:
+      added: >
+        2026-11-12, after all tables of this block had been seen (author's request): the published no-Saturday
+        tests find 3 of 6 ML configurations significantly better than ETS at h=7 (absolute error), the tests
+        under rule b none. This check identifies the days responsible; it is explanatory and not used to rank models.
+      forecasts: a_published
+      comparison: "6 ML configurations vs ETS (as in results/dm_tests_no_saturdays.csv)"
+      losses: [ae]   # the loss under which the two analyses disagree
+      subsets:
+        no_saturdays: "target days except Saturdays (must reproduce results/dm_tests_no_saturdays.csv)"
+        no_saturdays_no_bank_holidays: "additionally without England & Wales bank holidays"
+        no_saturdays_no_uncovered_zero_days: >
+          without Saturdays and without zero-revenue test days that are not in the closed-day calendar
+          (Easter Sunday 2011-04-24)
+      test: "DM-HLN, protocol variance; Holm within horizon x subset x loss (6 tests); gaps as in src/robustness.py"
+      descriptive: "share of the summed loss difference (ML minus ETS) of each subset that falls on bank holidays"
+    leakage_checks: >
+      the rule uses target dates and forecasts only (never y); origin = date - h for every forecast; SARIMA
+      variants use y[<= origin] only (perturbation test in tests/test_closed_days.py); share of closed-calendar
+      days with zero revenue before the first forecast origin is reported as evidence that the rule was knowable
+    outputs:
+      - results/closed_days_metrics.csv
+      - results/closed_days_by_daytype.csv
+      - results/dm_tests_closed_days_rule.csv
+      - results/predictions_closed_days.csv
+      - results/closed_days_checks.csv
+      - results/closed_days_no_saturday_check.csv
+
+  ci_b_minus_a:
+    module: src/ci_b_minus_a.py
+    written: "2026-11-12, after the closed-day tables had been seen and before this module was run"
+    motivation: >
+      The Model B vs Model A tests give Holm-adjusted p-values of 1.000, which say nothing about how large a
+      gain the design could have detected. Interval estimates bound the effect (limitation v of the paper).
+    target: revenue
+    horizons: [1, 7]
+    models: [ridge, random_forest, lightgbm]
+    variants: [a_published, b_closed_day_rule]   # results/predictions.csv and results/predictions_closed_days.csv
+    statistic: >
+      relative change of Model B vs Model A in percent, 100 * (metric_B / metric_A - 1), for MAE, MASE and RMSE
+      over the 305 target days; negative = Model B more accurate. MASE denominator as in the main results.
+    method: >
+      circular moving-block bootstrap of the target days: the forecast errors of A and B (and the MASE scale)
+      are resampled jointly, so the pairing and the serial dependence within blocks are kept; percentile
+      interval of the recomputed statistic
+    confidence_level: 0.95
+    n_resamples: 10000
+    seed: 42            # generator seeded with [seed, h, block_length]; same draws for all models and variants
+    block_length_days:  # primary: the minimum agreed in advance (>= 7 for h=1, >= 14 for h=7)
+      primary: {1: 7, 7: 14}
+      sensitivity: {1: 14, 7: 28}   # doubled block length, reported alongside, not used for conclusions
+    minimum_detectable_effect: >
+      design sensitivity from the same bootstrap draws, NOT observed power: with eps = bootstrap statistic
+      minus the sample statistic, MDE = q_0.975(eps) + q_0.80(eps) is the true improvement of Model B that
+      a two-sided 95% bootstrap interval would detect with probability 0.80. Assumption: the distribution of
+      the estimation error does not depend on the size of the true effect (location shift). A second value
+      uses q_(1 - 0.05/6) instead of q_0.975, i.e. the first Holm step in a family of 3 tests. Both refer to
+      the bootstrap interval, not to the DM-HLN test, and are approximate.
+    outputs:
+      - results/ci_b_minus_a.csv
+
+  feature_redundancy:
+    module: src/feature_redundancy.py
+    written: "2026-11-12, after the interval estimates had been seen and before this module was run"
+    status: "descriptive only: no significance tests, no p-values, no model of the backtest is re-estimated"
+    motivation: >
+      The paper states the hypothesis that the lagged driver KPIs largely duplicate information already
+      contained in lagged revenue, and says that it was not tested. This table describes the linear overlap.
+    target: revenue
+    horizons: [1, 7]
+    dependent_variables: >
+      each lagged driver feature that Model B adds to Model A: orders, active_customers, aov and
+      cancellation_rate at lags h..h+6 (28 features per horizon). The 7-day rolling means are omitted: each is
+      the average of the seven lag features and carries no further linear information.
+    regressors: "all Model A features of the same row (revenue lags, rolling statistics, calendar); features.make_features"
+    rows: >
+      trading days only: target dates T for which the day the driver value comes from (T - lag) has at least
+      one non-cancelled order (is_trading_day of data/processed/daily_kpis.parquet), so that the shared zeros
+      of closed days do not inflate the fit; rows with incomplete features are dropped
+    statistics:
+      r2_in_sample_all_trading_days: "OLS fitted and evaluated on all eligible rows up to the end of the test period"
+      r2_in_sample_pre_test: "OLS fitted and evaluated on eligible rows with T before split.test_start"
+      r2_out_of_sample_test_period: >
+        the pre-test fit evaluated on the eligible rows of the test period (chronological split, no random
+        split); R2 = 1 - SSE / sum of squares around the mean of the evaluated rows. Reported so that the
+        in-sample values, which are optimistic with about 35 regressors, are not read on their own.
+    estimator: "ordinary least squares on standardized regressors (minimum-norm solution for collinear dummies)"
+    outputs:
+      - results/feature_redundancy.csv

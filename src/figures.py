@@ -73,6 +73,7 @@ def fig_rq2(met: pd.DataFrame, dm: pd.DataFrame, horizons=(1, 7, 28), name: str 
     models = ["ridge", "random_forest", "lightgbm"]
     fig, axes = plt.subplots(1, len(targets), figsize=(7.16, 2.4), sharey=True)
     lim = np.ceil(w["rel"].abs().max() / 5) * 5 + 2
+    any_star = False  # the footnote explains the asterisk only if one is drawn
     for ax, t in zip(np.atleast_1d(axes), targets):
         g = w[w.target == t]
         hs = sorted(g.h.unique())
@@ -82,6 +83,7 @@ def fig_rq2(met: pd.DataFrame, dm: pd.DataFrame, horizons=(1, 7, 28), name: str 
             ax.barh(y, gh["rel"], height=0.24, color=H_COLOR[h], label=f"h = {h}", edgecolor="white", lw=0.8)
             for yy, (r, p) in zip(y, gh[["rel", "p_holm"]].to_numpy()):
                 if p < 0.05:
+                    any_star = True
                     ax.text(r + (0.6 if r >= 0 else -0.6), yy, "*", va="center",
                             ha="left" if r >= 0 else "right", fontsize=9, color=INK)
         ax.axvline(0, color=INK2, lw=0.8)
@@ -92,8 +94,8 @@ def fig_rq2(met: pd.DataFrame, dm: pd.DataFrame, horizons=(1, 7, 28), name: str 
         ax.set_title(TARGET_LABEL[t], loc="left")
         ax.set_xlabel("MASE change B vs A, %")
     np.atleast_1d(axes)[0].legend(frameon=False, fontsize=7, loc="lower left")
-    fig.text(0.99, 0.01, "Negative = Model B more accurate.  * DM-HLN, Holm-adjusted p < 0.05",
-             ha="right", fontsize=6.5, color=INK2)
+    note = "Negative = Model B more accurate." + ("  * DM-HLN, Holm-adjusted p < 0.05" if any_star else "")
+    fig.text(0.99, 0.01, note, ha="right", fontsize=6.5, color=INK2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(FIG / name)
     plt.close(fig)

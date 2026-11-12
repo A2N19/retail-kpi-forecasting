@@ -1,0 +1,29 @@
+key,value,description
+n_target_days_per_horizon,305,target days per configuration
+origin_equals_date_minus_h,True,holds for every forecast of results/predictions.csv used here
+closed_calendar_equals_model_A_features,True,closed-day mask == cal_dow_5 OR cal_holiday
+pre_test_n_saturday,61,pre_test: calendar days of type saturday
+pre_test_n_saturday_zero_revenue,60,pre_test: of which zero revenue
+pre_test_n_bank_holiday,11,pre_test: calendar days of type bank_holiday
+pre_test_n_bank_holiday_zero_revenue,11,pre_test: of which zero revenue
+pre_test_n_trading,355,pre_test: calendar days of type trading
+pre_test_n_trading_zero_revenue,13,pre_test: of which zero revenue
+test_n_saturday,43,test: calendar days of type saturday
+test_n_saturday_zero_revenue,43,test: of which zero revenue
+test_n_bank_holiday,6,test: calendar days of type bank_holiday
+test_n_bank_holiday_zero_revenue,6,test: of which zero revenue
+test_n_trading,256,test: calendar days of type trading
+test_n_trading_zero_revenue,1,test: of which zero revenue
+pre_test_period_end,2011-01-31,"pre_test = data up to the first forecast origin (h in 1, 7)"
+test_zero_revenue_days_outside_calendar,2011-04-24,zero-revenue test days NOT covered by the rule (not known as closed in advance)
+variant_a_max_abs_diff_vs_metrics_csv,4.84e-07,mase/mae/rmse/wape vs results/metrics.csv
+rule_changes_only_closed_days_or_negative_forecasts,True,variant b vs a
+n_forecasts_set_to_zero_on_closed_days,737,"over all configurations, h in 1, 7"
+n_negative_forecasts_clipped_on_open_days,0,over all configurations
+n_negative_forecasts_published,215,negative revenue forecasts in variant a
+n_origins,311,SARIMA fits of variant c (optimizer convergence flag)
+not_converged_sarima,35,SARIMA fits of variant c (optimizer convergence flag)
+not_converged_sarima_cal_missing,35,SARIMA fits of variant c (optimizer convergence flag)
+not_converged_sarimax_holiday_exog,93,SARIMA fits of variant c (optimizer convergence flag)
+sarima_recomputed_max_abs_diff_vs_published,0.000e+00,published SARIMA recomputed by this module vs results/predictions.csv (revenue units)
+no_saturday_check_max_abs_diff_p_holm_vs_published,4.39e-07,subset no_saturdays of closed_days_no_saturday_check.csv vs results/dm_tests_no_saturdays.csv

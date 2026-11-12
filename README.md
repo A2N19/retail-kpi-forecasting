@@ -16,6 +16,10 @@ under a leakage-safe rolling-origin protocol:
 
 - **RQ1.** Do ML configurations significantly outperform the seasonal naive and ETS baselines for daily
   revenue at the 1- and 7-day horizons? Comparisons between ML configurations and SARIMA are descriptive.
+  A post hoc analysis examines how the answer depends on access to the closed-day calendar (Saturdays and
+  bank holidays): the ML models receive calendar features, ETS and SARIMA do not. With every forecast set to
+  zero on closed days, no ML configuration is significantly more accurate than ETS at either horizon
+  (`results/closed_days_metrics.csv`, `results/dm_tests_closed_days_rule.csv`).
 - **RQ2 (core of the paper).** Does adding lagged driver KPIs (Model B) significantly improve on revenue
   history and calendar alone (Model A) at the 1- and 7-day horizons?
 - **RQ3.** How do accuracy and feature-group attributions (SHAP) change from 1 to 28 days (descriptively)?
@@ -84,7 +88,11 @@ how much accuracy is overstated when such features leak.
 Ridge, random forest, LightGBM, all with fixed a priori settings (no tuning on the test period).
 
 Post hoc additions (logged in `protocol.yaml` under `meta.changes`): DM tests without Saturdays, a
-feature-group ablation (Model A + one driver group) and DM tests with Bartlett weights.
+feature-group ablation (Model A + one driver group) and DM tests with Bartlett weights. Added on 2026-11-12
+after the results had been seen (block `post_hoc_2026_11_12` of `protocol.yaml`; the frozen settings are
+unchanged): a closed-day sensitivity analysis for RQ1 (`src/closed_days.py`), block-bootstrap intervals for
+Model B vs Model A (`src/ci_b_minus_a.py`) and a descriptive feature-redundancy table
+(`src/feature_redundancy.py`).
 
 ## Repository structure
 
@@ -93,8 +101,9 @@ protocol.yaml        frozen experimental protocol (read by src/backtest.py)
 run_all.py           whole pipeline: raw Excel -> results, figures, paper tables, PDF, tests
 requirements.in      direct dependencies;  requirements.txt  exact environment (pip freeze, Python 3.12.7)
 src/                 data_profile, cleaning, kpis, eda, features, backtest, evaluate (metrics, DM-HLN),
-                     robustness, ablation, dm_variance_diagnostics, dm_fallback_report, figures,
-                     eda_figures, prediction_figures, paper_numbers, leakage_tests
+                     robustness, ablation, dm_variance_diagnostics, dm_fallback_report, closed_days,
+                     ci_b_minus_a, feature_redundancy (post hoc), figures, eda_figures,
+                     prediction_figures, paper_numbers, leakage_tests
 tests/               pytest: leakage, KPI definitions, cleaning, metrics/DM, PDF-vs-LaTeX text check
 notebooks/           01_cleaning.ipynb (runs src/ and shows the outputs)
 results/             all result files (*.csv, logs); every number in the paper comes from here
@@ -127,8 +136,8 @@ python run_all.py --skip-paper  # same without building the PDF
 ```
 
 `run_all.py` runs, in order: `data_profile`, `cleaning`, `kpis`, `eda`, `eda_figures`, `backtest`,
-`robustness`, `ablation`, `dm_variance_diagnostics`, `dm_fallback_report`, `figures`, `prediction_figures`,
-`paper_numbers`. Step timings are written to `results/run_all_log.csv`. Each step can also be run on its own,
+`robustness`, `ablation`, `dm_variance_diagnostics`, `dm_fallback_report`, `closed_days`, `ci_b_minus_a`,
+`feature_redundancy`, `figures`, `prediction_figures`, `paper_numbers`. Step timings are written to `results/run_all_log.csv`. Each step can also be run on its own,
 e.g. `python src/backtest.py`, once the previous steps have produced their inputs.
 
 ### Tests
@@ -168,7 +177,10 @@ network access and is not part of the pipeline.
 
 Every number in the paper is taken from `results/*.csv`. `src/paper_numbers.py` collects them into
 `results/paper_numbers.csv` (key, value, source file, description) and generates the LaTeX tables; the
-`%` comments next to each number in `paper/main.tex` name the key and source file.
+`%` comments next to each number in `paper/main.tex` name the key and source file. Comments of the form
+`% pn: key ...` (used for the post hoc analyses of 2026-11-12) are verified by `paper/check_text.py`: the key
+must exist in `results/paper_numbers.csv` and its value must be printed in the same paragraph. The older
+`% file.csv: key` comments are not checked automatically.
 
 ## License
 
