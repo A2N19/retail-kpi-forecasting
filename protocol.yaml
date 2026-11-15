@@ -475,6 +475,12 @@ post_hoc_2026_11_16:
       calendar month, and the share of the summed difference carried by the 10 days with the largest
       difference. (4) LightGBM at h = 1 trained without the short lags 1..6 (weekly lags, rolling statistics
       and calendar kept): if the anomaly comes from the short lags, this restricted model is more accurate.
+    added_after_first_output: >
+      2026-11-16, after the first output of this module had been seen (no configuration was added or removed
+      and nothing was selected): marginal means of the MASE by min_child_samples and by trees / learning rate
+      and the count of distinct forecast series in the summary file; median, trimmed mean and the share of the
+      10 days with the smallest difference in the anomaly file (the top-10 share alone is misleading for a
+      difference that is heavy-tailed on both sides).
     outputs:
       - results/lgbm_sensitivity.csv
       - results/lgbm_sensitivity_summary.csv

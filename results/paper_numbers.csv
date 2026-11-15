@@ -189,6 +189,7 @@ dmvar_h7_ratio_min,0.52,dm_variance_summary.csv,min ratio h=7
 dmvar_h28_n_main,51,dm_variance_diagnostics.csv,h=28 SE comparisons of the main tests (3 targets x 17)
 dmvar_h28_n_ablation,15,dm_variance_diagnostics.csv,h=28 SE comparisons of the ablation (revenue)
 dmvar_h28_n_small_positive,7,dm_variance_diagnostics.csv,0 < rect/lag0 ratio < 0.5 (SE)
+dmvar_h28_n_small_or_negative,8,dm_variance_diagnostics.csv,"rect variance negative or below half of the lag-0 variance (SE), h=28"
 dmvar_h28_n_negative_se,1,dm_variance_diagnostics.csv,rect variance <= 0 (SE)
 fallback_h28_ae,2,dm_fallback_counts.csv,"negative rect variance, AE loss, h=28 (all sources)"
 fallback_h17_total,0,dm_fallback_counts.csv,"negative-variance fallbacks at h=1,7 (all sources, both losses)"
@@ -305,3 +306,181 @@ fr_r2_oos_cancel_min_pct,-9.0,feature_redundancy.csv,"min of r2_out_of_sample_te
 fr_r2_oos_cancel_max_pct,1.0,feature_redundancy.csv,"max of r2_out_of_sample_test_period over lags and h=1,7, in %"
 runtime_backtest_s,365.9,run_all_log.csv,"step backtest, seconds"
 runtime_run_all_total_s,702.5,run_all_log.csv,"TOTAL of run_all.py (all steps incl. ablation, closed-day analyses, tables, figures, PDF build, tests), seconds"
+es_n_tests_b_vs_a,36,effect_sizes_tests.csv,"B vs A DM tests at h=1,7 (3 targets x 3 models x 2 h x 2 losses)"
+es_p_unadj_b_vs_a_min,0.221,effect_sizes_tests.csv,"smallest UNADJUSTED two-sided DM-HLN p, B vs A, all targets, h=1,7, both losses"
+es_n_unadj_sig_b_vs_a,0,effect_sizes_tests.csv,B vs A tests with unadjusted p < 0.05
+es_n_ci_b_vs_a,18,effect_sizes_intervals.csv,"B vs A MASE intervals, primary blocks, 3 targets"
+es_n_ci_b_vs_a_incl_zero,18,effect_sizes_intervals.csv,of which include zero
+es_n_ci_b_vs_a_allblocks,72,effect_sizes_intervals.csv,"B vs A MASE intervals over block lengths 7,14,21,28"
+es_n_ci_b_vs_a_allblocks_incl_zero,72,effect_sizes_intervals.csv,of which include zero
+es_block_length_max,28,effect_sizes_intervals.csv,"longest block length of the sensitivity range, days"
+es_excl_gain_allblocks_ridge_pct,3.2,effect_sizes_intervals.csv,"revenue: gains larger than this are outside the 95% interval at h=1,7 for EVERY block length"
+es_excl_gain_allblocks_rf_pct,4.6,effect_sizes_intervals.csv,"revenue: gains larger than this are outside the 95% interval at h=1,7 for EVERY block length"
+es_excl_gain_allblocks_lgbm_pct,8.6,effect_sizes_intervals.csv,"revenue: gains larger than this are outside the 95% interval at h=1,7 for EVERY block length"
+es_excl_gain_allblocks_min_pct,3.2,effect_sizes_intervals.csv,smallest of the three
+es_excl_gain_allblocks_max_pct,8.6,effect_sizes_intervals.csv,largest of the three
+es_ci_lo_other_targets_min_pct,-7.3,effect_sizes_intervals.csv,"orders and active customers, B vs A: lowest lower bound (primary blocks)"
+es_ci_lo_other_targets_max_pct,-1.8,effect_sizes_intervals.csv,highest lower bound
+cw_n_tests_b_vs_a,18,effect_sizes_tests.csv,"Clark-West tests, B vs A, 3 targets, h=1,7"
+cw_n_holm_sig_b_vs_a,6,effect_sizes_tests.csv,"Clark-West Holm p < 0.05, B vs A"
+cw_n_holm_sig_b_vs_a_ridge,1,effect_sizes_tests.csv,"Clark-West Holm p < 0.05, B vs A, ridge (of 6)"
+cw_n_unadj_sig_b_vs_a_ridge,3,effect_sizes_tests.csv,"Clark-West unadjusted p < 0.05, B vs A, ridge (of 6)"
+cw_n_holm_sig_b_vs_a_rf,0,effect_sizes_tests.csv,"Clark-West Holm p < 0.05, B vs A, random_forest (of 6)"
+cw_n_unadj_sig_b_vs_a_rf,0,effect_sizes_tests.csv,"Clark-West unadjusted p < 0.05, B vs A, random_forest (of 6)"
+cw_n_holm_sig_b_vs_a_lgbm,5,effect_sizes_tests.csv,"Clark-West Holm p < 0.05, B vs A, lightgbm (of 6)"
+cw_n_unadj_sig_b_vs_a_lgbm,6,effect_sizes_tests.csv,"Clark-West unadjusted p < 0.05, B vs A, lightgbm (of 6)"
+cw_n_per_model,6,effect_sizes_tests.csv,"Clark-West tests per model, B vs A"
+cw_p_holm_rev_lgbm_h7,0.012,effect_sizes_tests.csv,"Clark-West Holm p, LightGBM, revenue, h=7"
+cw_p_unadj_rev_ridge_h1,0.044,effect_sizes_tests.csv,"Clark-West unadjusted p, Ridge, revenue, h=1"
+cw_p_holm_rev_ridge_h1,0.119,effect_sizes_tests.csv,"Clark-West Holm p, Ridge, revenue, h=1"
+cw_ridge_holm_sig_case,active_customers_h1,effect_sizes_tests.csv,Ridge B vs A comparisons with Clark-West Holm p < 0.05
+cw_p_holm_ridge_ac_h1,0.037,effect_sizes_tests.csv,"Clark-West Holm p, Ridge, active customers, h=1"
+plc_n_perm,40,cw_placebo_summary.csv,placebo replications per horizon
+plc_cw_rej_ridge_min_pct,5.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, ridge: lower of h=1,7, in %"
+plc_cw_rej_ridge_max_pct,5.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, ridge: higher of h=1,7, in %"
+plc_share_cw_ge_real_ridge_min_pct,5.0,cw_placebo_summary.csv,"ridge: share of placebo replications with a CW statistic >= that of the real Model B, lower of h=1,7, in %"
+plc_share_cw_ge_real_ridge_max_pct,20.0,cw_placebo_summary.csv,"ridge: higher of h=1,7, in %"
+plc_cw_rej_rf_min_pct,0.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, random_forest: lower of h=1,7, in %"
+plc_cw_rej_rf_max_pct,15.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, random_forest: higher of h=1,7, in %"
+plc_share_cw_ge_real_rf_min_pct,0.0,cw_placebo_summary.csv,"random_forest: share of placebo replications with a CW statistic >= that of the real Model B, lower of h=1,7, in %"
+plc_share_cw_ge_real_rf_max_pct,55.0,cw_placebo_summary.csv,"random_forest: higher of h=1,7, in %"
+plc_cw_rej_lgbm_min_pct,15.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, lightgbm: lower of h=1,7, in %"
+plc_cw_rej_lgbm_max_pct,100.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, lightgbm: higher of h=1,7, in %"
+plc_share_cw_ge_real_lgbm_min_pct,0.0,cw_placebo_summary.csv,"lightgbm: share of placebo replications with a CW statistic >= that of the real Model B, lower of h=1,7, in %"
+plc_share_cw_ge_real_lgbm_max_pct,100.0,cw_placebo_summary.csv,"lightgbm: higher of h=1,7, in %"
+plc_dm_rej_max_pct,55.0,cw_placebo_summary.csv,"highest two-sided DM-HLN rejection rate on placebo drivers (models, h, losses), in %"
+plc_dm_rej_min_pct,0.0,cw_placebo_summary.csv,"lowest, in %"
+plc_mase_change_min_pct,-8.6,cw_placebo_summary.csv,"placebo-B vs A: lowest MASE change over replications, models and h"
+plc_mase_change_max_pct,8.1,cw_placebo_summary.csv,highest
+plc_share_mase_le_real_min_pct,0.0,cw_placebo_summary.csv,"smallest share of placebo replications with a MASE change at least as favourable as the real Model B, in %"
+plc_share_mase_le_real_max_pct,72.0,cw_placebo_summary.csv,"largest such share, in %"
+plc_mase_change_mean_ridge_rf_min_pct,1.7,cw_placebo_summary.csv,"Ridge and random forest, h=1,7: lowest mean MASE change of placebo-B vs A"
+plc_mase_change_mean_ridge_rf_max_pct,3.5,cw_placebo_summary.csv,"Ridge and random forest, h=1,7: highest mean MASE change of placebo-B vs A"
+plc_mase_change_mean_lgbm_h1_pct,-3.0,cw_placebo_summary.csv,"LightGBM, h=1: mean MASE change of placebo-B vs A (negative: noise features lower the MASE)"
+plc_dm_ae_rej_ridge_h1_pct,40.0,cw_placebo_summary.csv,"Ridge: share of placebo replications in which the two-sided DM-HLN test (AE) rejects, in %"
+plc_cw_rej_lgbm_h1_pct,100.0,cw_placebo_summary.csv,"LightGBM: Clark-West rejection rate at 5% on placebo drivers, in %"
+plc_cw_rej_rf_h1_pct,15.0,cw_placebo_summary.csv,"random forest: Clark-West rejection rate at 5% on placebo drivers, in %"
+plc_dm_ae_rej_ridge_h7_pct,55.0,cw_placebo_summary.csv,"Ridge: share of placebo replications in which the two-sided DM-HLN test (AE) rejects, in %"
+plc_cw_rej_lgbm_h7_pct,15.0,cw_placebo_summary.csv,"LightGBM: Clark-West rejection rate at 5% on placebo drivers, in %"
+plc_cw_rej_rf_h7_pct,0.0,cw_placebo_summary.csv,"random forest: Clark-West rejection rate at 5% on placebo drivers, in %"
+plc_n_dm_better_sig,4,cw_placebo_summary.csv,"placebo replications x models x h in which placebo-B is significantly MORE accurate (DM, AE)"
+bp_n_tests,36,effect_sizes_tests.csv,"B+ vs A DM tests (3 targets, h=1,7, both losses)"
+bp_n_holm_sig,1,effect_sizes_tests.csv,B+ vs A: Holm p < 0.05
+bp_n_holm_sig_better,0,effect_sizes_tests.csv,of which B+ more accurate
+bp_holm_sig_case,active_customers_h1_random_forest_ae,effect_sizes_tests.csv,the significant B+ test
+bp_holm_sig_p,0.047,effect_sizes_tests.csv,its Holm p
+bp_holm_sig_mae_change_pct,4.8,effect_sizes_tests.csv,its MAE change (positive: B+ worse)
+bp_rev_change_min_pct,-5.3,effect_sizes_intervals.csv,"B+ vs A, revenue, MASE change min"
+bp_rev_change_max_pct,0.7,effect_sizes_intervals.csv,"B+ vs A, revenue, MASE change max"
+bp_rev_n_ci,6,effect_sizes_intervals.csv,B+ vs A revenue intervals
+bp_rev_n_ci_excl_zero,1,effect_sizes_intervals.csv,of which exclude zero
+bp_rev_ci_excl_case,lightgbm_h1,effect_sizes_intervals.csv,the revenue interval that excludes zero
+bp_rev_ci_excl_lo_pct,-9.9,effect_sizes_intervals.csv,its lower bound
+bp_rev_ci_excl_hi_pct,-0.5,effect_sizes_intervals.csv,its upper bound
+bp_rev_ci_excl_p_ae,0.049,effect_sizes_tests.csv,its unadjusted DM p (AE)
+bp_rev_ci_excl_p_holm_ae,0.148,effect_sizes_tests.csv,its Holm DM p (AE)
+bp_other_change_min_pct,-4.2,effect_sizes_intervals.csv,"B+ vs A, orders and customers, min"
+bp_other_change_max_pct,4.8,effect_sizes_intervals.csv,"B+ vs A, orders and customers, max"
+bp_other_n_worse,10,effect_sizes_intervals.csv,of 12 with B+ less accurate than A
+bp_other_n,12,effect_sizes_intervals.csv,B+ vs A comparisons for orders and customers
+cw_p_holm_bplus_ridge_rev_h1,0.007,effect_sizes_tests.csv,"Clark-West Holm p, Ridge, B+ vs A, revenue, h=1"
+cw_n_holm_sig_bplus_ridge,1,effect_sizes_tests.csv,"Clark-West Holm p < 0.05, Ridge, B+ vs A (of 6)"
+d_n_tests,12,effect_sizes_tests.csv,"D_vs_A: DM tests (revenue, h=1,7, both losses)"
+d_n_holm_sig,0,effect_sizes_tests.csv,D_vs_A: Holm p < 0.05
+d_p_unadj_min,0.174,effect_sizes_tests.csv,D_vs_A: smallest unadjusted p
+d_change_min_pct,-5.6,effect_sizes_intervals.csv,D_vs_A: MASE change min
+d_change_max_pct,1.0,effect_sizes_intervals.csv,D_vs_A: MASE change max
+d_ci_lo_min_pct,-14.0,effect_sizes_intervals.csv,D_vs_A: lowest lower bound
+d_ci_hi_max_pct,6.7,effect_sizes_intervals.csv,D_vs_A: highest upper bound
+d_ridge_rf_change_min_pct,-0.3,effect_sizes_intervals.csv,"D_vs_A, Ridge and RF: MASE change min"
+d_ridge_rf_change_max_pct,1.0,effect_sizes_intervals.csv,"D_vs_A, Ridge and RF: MASE change max"
+d_ridge_rf_ci_lo_min_pct,-5.2,effect_sizes_intervals.csv,"D_vs_A, Ridge and RF: lowest lower bound"
+d_ridge_rf_ci_hi_max_pct,6.7,effect_sizes_intervals.csv,"D_vs_A, Ridge and RF: highest upper bound"
+dplus_n_tests,12,effect_sizes_tests.csv,"D+_vs_A: DM tests (revenue, h=1,7, both losses)"
+dplus_n_holm_sig,0,effect_sizes_tests.csv,D+_vs_A: Holm p < 0.05
+dplus_p_unadj_min,0.07,effect_sizes_tests.csv,D+_vs_A: smallest unadjusted p
+dplus_change_min_pct,-6.1,effect_sizes_intervals.csv,D+_vs_A: MASE change min
+dplus_change_max_pct,0.5,effect_sizes_intervals.csv,D+_vs_A: MASE change max
+dplus_ci_lo_min_pct,-11.8,effect_sizes_intervals.csv,D+_vs_A: lowest lower bound
+dplus_ci_hi_max_pct,7.6,effect_sizes_intervals.csv,D+_vs_A: highest upper bound
+dplus_ridge_rf_change_min_pct,-2.4,effect_sizes_intervals.csv,"D+_vs_A, Ridge and RF: MASE change min"
+dplus_ridge_rf_change_max_pct,0.5,effect_sizes_intervals.csv,"D+_vs_A, Ridge and RF: MASE change max"
+dplus_ridge_rf_ci_lo_min_pct,-6.5,effect_sizes_intervals.csv,"D+_vs_A, Ridge and RF: lowest lower bound"
+dplus_ridge_rf_ci_hi_max_pct,6.3,effect_sizes_intervals.csv,"D+_vs_A, Ridge and RF: highest upper bound"
+d_all_n_tests,24,effect_sizes_tests.csv,D and D+ vs A tests together
+d_all_n_holm_sig,0,effect_sizes_tests.csv,D and D+ vs A: Holm p < 0.05
+es_rule_n_tests,156,effect_sizes_tests.csv,all set-vs-A DM tests under the closed-day rule
+es_rule_n_holm_sig,0,effect_sizes_tests.csv,of which Holm p < 0.05
+sz_n_closed,49,structural_zeros_checks.csv,known closed days in the test period
+sz_n_open,256,structural_zeros_checks.csv,open days in the test period
+sz_mase_open_rfA_h1,0.867,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_rfA_h1,0.154,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_ridgeA_h1,0.859,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_ridgeA_h1,0.466,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_ridgeB_h1,0.853,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_ridgeB_h1,0.471,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_sn_h1,1.115,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_sn_h1,0.281,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_sarima_h1,0.855,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_sarima_h1,0.754,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_ets_h1,0.875,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_ets_h1,0.86,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_mase_open_lgbmB_h1,0.939,structural_zeros_metrics.csv,"revenue MASE, published_open_days, h=1"
+sz_mase_closed_lgbmB_h1,0.284,structural_zeros_metrics.csv,"revenue MASE, published_closed_days, h=1"
+sz_rank_open_rfA_h1,5,structural_zeros_metrics.csv,"rank of random forest (A) by MASE on open days, revenue (1 = best of 9)"
+sz_best_open_rev_h1,ridge[B],structural_zeros_checks.csv,lowest revenue MASE on open days
+sz_best_all_rev_h1,random_forest[A],structural_zeros_checks.csv,lowest revenue MASE on all days (protocol)
+sz_rank_open_rfA_h7,3,structural_zeros_metrics.csv,"rank of random forest (A) by MASE on open days, revenue (1 = best of 9)"
+sz_best_open_rev_h7,lightgbm[B],structural_zeros_checks.csv,lowest revenue MASE on open days
+sz_best_all_rev_h7,random_forest[B],structural_zeros_checks.csv,lowest revenue MASE on all days (protocol)
+sz_rank_open_rfA_h28,3,structural_zeros_metrics.csv,"rank of random forest (A) by MASE on open days, revenue (1 = best of 9)"
+sz_best_open_rev_h28,lightgbm[B],structural_zeros_checks.csv,lowest revenue MASE on open days
+sz_best_all_rev_h28,random_forest[A],structural_zeros_checks.csv,lowest revenue MASE on all days (protocol)
+sz_open_h1_top6_min,0.853,structural_zeros_metrics.csv,"revenue, open days, h=1: best MASE"
+sz_open_h1_top6_max,0.875,structural_zeros_metrics.csv,sixth-best MASE
+sz_open_h1_top6,ridge[B];sarima[-];ridge[A];random_forest[B];random_forest[A];ets[-],structural_zeros_metrics.csv,"the six configurations with the lowest MASE on open days, h=1"
+sz_n_cells,9,structural_zeros_checks.csv,target x horizon cells
+sz_n_cells_rf_best_all,9,structural_zeros_checks.csv,cells in which a random forest has the lowest MASE on all days
+sz_n_cells_rf_best_open,0,structural_zeros_checks.csv,cells in which a random forest has the lowest MASE on open days
+sz_pre_origin_saturdays_zero,57,structural_zeros_checks.csv,saturdays with zero revenue up to the first forecast origin (h=28)
+sz_pre_origin_saturdays_total,58,structural_zeros_checks.csv,all saturdays up to the first forecast origin (h=28)
+sz_pre_origin_bank_holidays_zero,11,structural_zeros_checks.csv,bank_holidays with zero revenue up to the first forecast origin (h=28)
+sz_pre_origin_bank_holidays_total,11,structural_zeros_checks.csv,all bank_holidays up to the first forecast origin (h=28)
+lg_n_configs,48,lgbm_sensitivity_summary.csv,grid size
+lg_b_vs_a_h1_min_pct,-5.2,lgbm_sensitivity_summary.csv,"B vs A MASE change, min over grid"
+lg_b_vs_a_h1_max_pct,2.1,lgbm_sensitivity_summary.csv,max over grid
+lg_b_vs_a_h7_min_pct,-7.8,lgbm_sensitivity_summary.csv,"B vs A MASE change, min over grid"
+lg_b_vs_a_h7_max_pct,3.9,lgbm_sensitivity_summary.csv,max over grid
+lg_n_unadj_sig_se,0,lgbm_sensitivity_summary.csv,"grid configurations x h with unadjusted DM p < 0.05, SE (of 96)"
+lg_n_unadj_sig_ae,2,lgbm_sensitivity_summary.csv,"grid configurations x h with unadjusted DM p < 0.05, AE (of 96)"
+lg_n_unadj_sig_ae_distinct,1,lgbm_sensitivity_summary.csv,of which distinct forecast series
+lg_min_unadj_p,0.023,lgbm_sensitivity_summary.csv,"smallest unadjusted DM p over the grid, h=1,7, both losses"
+lg_n_h1_worse_A,33,lgbm_sensitivity_summary.csv,"set A: configurations with MASE(h=1) > MASE(h=28), of 48"
+lg_n_h1_worse_A_mcs40,0,lgbm_sensitivity_summary.csv,set A: of the 12 configurations with min_child_samples = 40
+lg_n_h1_worse_B,29,lgbm_sensitivity_summary.csv,"set B: configurations with MASE(h=1) > MASE(h=28), of 48"
+lg_n_h1_worse_B_mcs40,0,lgbm_sensitivity_summary.csv,set B: of the 12 configurations with min_child_samples = 40
+lg_mase_A_h1_mean_mcs5,0.825,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h1_mean_mcs40,0.838,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h1_mean_trees100_lr005,0.805,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h1_mean_trees1000_lr005,0.875,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h28_mean_mcs5,0.757,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h28_mean_mcs40,0.923,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h28_mean_trees100_lr005,0.806,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h28_mean_trees1000_lr005,0.84,lgbm_sensitivity_summary.csv,"mean MASE over the 12 configurations sharing this value, set A"
+lg_mase_A_h1_min,0.797,lgbm_sensitivity_summary.csv,"lowest MASE over the grid, set A, h=1 (not a selected result)"
+lg_mase_A_h1_max,0.904,lgbm_sensitivity_summary.csv,"highest MASE over the grid, set A, h=1"
+lg_n_A_h1_below_rf,0,lgbm_sensitivity_summary.csv,"grid configurations below the published random forest (A), h=1"
+lg_anom_share_days_h1_worse_pct,56.0,lgbm_h1_anomaly.csv,"protocol LightGBM (A): share of target days on which |e_h1| > |e_h28|, in %"
+lg_anom_closed_mean_diff,-542.0,lgbm_h1_anomaly.csv,mean |e_h1| - |e_h28| on known closed days (negative: 1-day forecast better)
+lg_anom_open_mean_diff,854.0,lgbm_h1_anomaly.csv,mean |e_h1| - |e_h28| on open days
+lg_anom_mase_no_short_lags,0.837,lgbm_h1_anomaly.csv,"protocol LightGBM (A), h=1, trained without lags 1..6"
+lg_anom_p_no_short_lags,0.579,lgbm_h1_anomaly.csv,"unadjusted DM p (AE), without short lags vs all lags"
+lg_mae_A_h1,8819.0,lgbm_h1_anomaly.csv,protocol LightGBM (A): MAE in pounds
+lg_mae_A_h28,8189.0,lgbm_h1_anomaly.csv,protocol LightGBM (A): MAE in pounds
+n_dm_tests_h7,102,dm_tests.csv,"main DM tests at h=7 (both losses, 3 targets)"
+n_dm_decisions_changed_bartlett_h1,0,dm_tests_bartlett.csv,decisions differing between kernels at h=1 (weights coincide)
+abl_n_tests_h17_both_losses,60,ablation_groups.csv,"ablation tests at h=1,7, both losses (not part of the 204)"
+abl_n_decisions_changed_bartlett_h17,0,ablation_groups.csv,"ablation decisions differing between kernels at h=1,7"
+repro_n_forecasts,26535,reproducibility_check.csv,main forecasts recomputed on 2026-11-16
+repro_max_abs_diff,3.638e-11,reproducibility_check.csv,max |diff| vs results/predictions.csv
+repro_n_outside_tolerance,0,reproducibility_check.csv,configurations outside 1e-10

@@ -19,9 +19,16 @@ under a leakage-safe rolling-origin protocol:
   A post hoc analysis examines how the answer depends on access to the closed-day calendar (Saturdays and
   bank holidays): the ML models receive calendar features, ETS and SARIMA do not. With every forecast set to
   zero on closed days, no ML configuration is significantly more accurate than ETS at either horizon
-  (`results/closed_days_metrics.csv`, `results/dm_tests_closed_days_rule.csv`).
+  (`results/closed_days_metrics.csv`, `results/dm_tests_closed_days_rule.csv`). The model ranking also
+  depends on the closed days: random forest has the lowest MASE on all days, but not on open days
+  (`results/structural_zeros_metrics.csv`), so the paper names no best model.
 - **RQ2 (core of the paper).** Does adding lagged driver KPIs (Model B) significantly improve on revenue
-  history and calendar alone (Model A) at the 1- and 7-day horizons?
+  history and calendar alone (Model A) at the 1- and 7-day horizons? Result: no significant difference in
+  any of the 18 comparisons, also with unadjusted p-values. Post hoc: the 95% block-bootstrap intervals
+  exclude large gains but not gains of a few percent; a Clark-West test for nested models gives weak
+  evidence of predictive content for Ridge at 1 day (for LightGBM the test is not valid here, as a placebo
+  check shows); the conclusion is unchanged with symmetric KPI features (B+), without the revenue history
+  (D, D+) and over a LightGBM hyperparameter grid (`supplementary/SUPPLEMENT.md`, Tables S3 to S8).
 - **RQ3.** How do accuracy and feature-group attributions (SHAP) change from 1 to 28 days (descriptively)?
 
 The primary target is daily revenue. Orders and active customers are reported only for the Model B–Model A
@@ -81,8 +88,9 @@ customers, AOV, cancellation rate, minus the target).
 
 Only values available at the forecast origin (dates <= T - h) are used; scaling and Ridge regularisation are
 fitted on the training data of each origin. A **leakage control** experiment adds the target day's own
-orders, active customers, AOV, cancellation rate and quantity sold to Model B (Ridge and LightGBM) to show
-how much accuracy is overstated when such features leak.
+orders, active customers, AOV, cancellation rate and quantity sold to Model B (Ridge and LightGBM). Because
+orders and AOV of the target day determine its revenue exactly, the control is an illustration for these two
+models of how same-period KPIs turn forecasting into reconstruction, not a general estimate of the inflation.
 
 **Models**: seasonal naive (baseline), ETS (additive error and seasonality, m = 7), SARIMA(1,0,1)(0,1,1)7,
 Ridge, random forest, LightGBM, all with fixed a priori settings (no tuning on the test period).
@@ -94,17 +102,38 @@ unchanged): a closed-day sensitivity analysis for RQ1 (`src/closed_days.py`), bl
 Model B vs Model A (`src/ci_b_minus_a.py`) and a descriptive feature-redundancy table
 (`src/feature_redundancy.py`).
 
+Added on 2026-11-16 in response to the supervisor's review of the draft, again after the results had been
+seen (block `post_hoc_2026_11_16` of `protocol.yaml`; the frozen settings and all earlier result files are
+unchanged):
+
+| Analysis | Module | Result files |
+|---|---|---|
+| Unadjusted and Holm-adjusted DM-HLN p-values, block-bootstrap intervals over block lengths of 7 to 28 days, Clark-West test, for every set-vs-A comparison | `src/effect_sizes.py` | `results/effect_sizes_tests.csv`, `results/effect_sizes_intervals.csv` |
+| Placebo calibration of the nested-model tests (driver KPIs permuted over the days) | `src/cw_placebo.py` | `results/cw_placebo.csv`, `results/cw_placebo_summary.csv` |
+| Feature sets B+ (symmetric driver features), D and D+ (no own history of the target) | `src/posthoc_feature_sets.py` | `results/predictions_posthoc_sets.csv` |
+| Error on known closed vs open days, ranking under each evaluation, all targets and horizons | `src/structural_zeros.py` | `results/structural_zeros_metrics.csv`, `results/structural_zeros_checks.csv` |
+| LightGBM grid of 48 configurations, diagnostics of the 1-day vs 28-day gap | `src/lgbm_sensitivity.py` | `results/lgbm_sensitivity*.csv`, `results/lgbm_h1_anomaly.csv` |
+| Supplementary tables S1 to S10 (S1: MASE, MAE, RMSE, WAPE of all models and horizons) | `src/supplement.py` | `supplementary/SUPPLEMENT.md`, `results/supp_point_metrics.csv` |
+| Main forecasts recomputed with the current code and compared with `results/predictions.csv` (tolerance 1e-10) | `src/reproducibility_check.py` | `results/reproducibility_check.csv` |
+
+The response to the review, item by item, is in [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md).
+
 ## Repository structure
 
 ```
 protocol.yaml        frozen experimental protocol (read by src/backtest.py)
 run_all.py           whole pipeline: raw Excel -> results, figures, paper tables, PDF, tests
 requirements.in      direct dependencies;  requirements.txt  exact environment (pip freeze, Python 3.12.7)
-src/                 data_profile, cleaning, kpis, eda, features, backtest, evaluate (metrics, DM-HLN),
-                     robustness, ablation, dm_variance_diagnostics, dm_fallback_report, closed_days,
-                     ci_b_minus_a, feature_redundancy (post hoc), figures, eda_figures,
+src/                 data_profile, cleaning, kpis, eda, features, backtest, evaluate (metrics, DM-HLN,
+                     Clark-West), robustness, ablation, dm_variance_diagnostics, dm_fallback_report,
+                     closed_days, ci_b_minus_a, feature_redundancy (post hoc 2026-11-12), structural_zeros,
+                     posthoc_feature_sets, effect_sizes, cw_placebo, lgbm_sensitivity,
+                     reproducibility_check, supplement (post hoc 2026-11-16), figures, eda_figures,
                      prediction_figures, paper_numbers, leakage_tests
-tests/               pytest: leakage, KPI definitions, cleaning, metrics/DM, PDF-vs-LaTeX text check
+tests/               pytest: leakage (incl. the post hoc feature sets), KPI definitions, cleaning,
+                     metrics/DM/Clark-West, post hoc analyses, PDF-vs-LaTeX text check
+supplementary/       SUPPLEMENT.md: Tables S1-S10, generated from results/*.csv
+REVIEW_RESPONSE.md   response to the supervisor's review of the draft (2026-11-16)
 notebooks/           01_cleaning.ipynb (runs src/ and shows the outputs)
 results/             all result files (*.csv, logs); every number in the paper comes from here
 figures/             all figures (PNG)
@@ -137,7 +166,11 @@ python run_all.py --skip-paper  # same without building the PDF
 
 `run_all.py` runs, in order: `data_profile`, `cleaning`, `kpis`, `eda`, `eda_figures`, `backtest`,
 `robustness`, `ablation`, `dm_variance_diagnostics`, `dm_fallback_report`, `closed_days`, `ci_b_minus_a`,
-`feature_redundancy`, `figures`, `prediction_figures`, `paper_numbers`. Step timings are written to `results/run_all_log.csv`. Each step can also be run on its own,
+`feature_redundancy`, `structural_zeros`, `posthoc_feature_sets`, `effect_sizes`, `cw_placebo`,
+`lgbm_sensitivity`, `reproducibility_check`, `figures`, `prediction_figures`, `paper_numbers`, `supplement`.
+The logged timings in `results/run_all_log.csv` are from the run of 2026-11-12 and do not include the steps
+added on 2026-11-16 (about 25 minutes more: feature sets 7, placebo 9, grid 3, reproducibility check 6).
+Step timings are written to `results/run_all_log.csv`. Each step can also be run on its own,
 e.g. `python src/backtest.py`, once the previous steps have produced their inputs.
 
 ### Tests
@@ -178,7 +211,7 @@ network access and is not part of the pipeline.
 Every number in the paper is taken from `results/*.csv`. `src/paper_numbers.py` collects them into
 `results/paper_numbers.csv` (key, value, source file, description) and generates the LaTeX tables; the
 `%` comments next to each number in `paper/main.tex` name the key and source file. Comments of the form
-`% pn: key ...` (used for the post hoc analyses of 2026-11-12) are verified by `paper/check_text.py`: the key
+`% pn: key ...` (used for the post hoc analyses of 2026-11-12 and 2026-11-16) are verified by `paper/check_text.py`: the key
 must exist in `results/paper_numbers.csv` and its value must be printed in the same paragraph. The older
 `% file.csv: key` comments are not checked automatically.
 
