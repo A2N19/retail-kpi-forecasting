@@ -387,6 +387,36 @@ post_hoc_2026_11_16:
       - results/effect_sizes_tests.csv
       - results/effect_sizes_intervals.csv
 
+  cw_placebo:                       # calibration check for the tests of nested models
+    module: src/cw_placebo.py
+    added: >
+      2026-11-16, AFTER the Clark-West results of effect_sizes had been seen: the test rejected mainly for
+      LightGBM, also where Model B has the larger MSE. This check was specified to find out whether such
+      rejections can occur without any predictive content; it is a calibration, not a further test of B vs A.
+    target: revenue
+    horizons: [1, 7]
+    models: [ridge, random_forest, lightgbm]
+    placebo: >
+      the four driver KPI series (orders, active customers, AOV, cancellation rate) are permuted jointly over
+      the calendar days (one random permutation of the 738 days per replication), which removes any relation
+      to revenue while keeping their marginal distributions and their relation to each other. Model B is
+      then built and backtested exactly as in the protocol (features.make_features set B, frozen
+      hyperparameters, origins and refit schedule); Model A is unchanged (results/predictions.csv).
+    n_permutations: 40
+    seed: 42            # permutation k uses numpy.random.default_rng([seed, k])
+    statistics: >
+      per replication, horizon and model: MASE change of placebo-B vs A, DM-HLN (two-sided, se and ae) and
+      Clark-West (one-sided), computed with the functions of the main analysis. Summary: share of replications
+      with p < 0.05 (the empirical rejection rate under a null that is true by construction) and the position
+      of the statistic of the real Model B within the placebo distribution.
+    reading: >
+      a rejection rate far above 0.05 means that the test is not valid for this model class in this design;
+      the placebo null (drivers independent of everything) is stronger than "no additional predictive
+      content", so the position of the real statistic is descriptive
+    outputs:
+      - results/cw_placebo.csv
+      - results/cw_placebo_summary.csv
+
   structural_zeros:                 # item C
     module: src/structural_zeros.py
     motivation: >
