@@ -30,6 +30,20 @@ meta:
       why: >
         the Holm-adjusted p-values of 1.000 do not bound the effect (limitation v of the paper); the paper
         states the redundancy hypothesis without checking it; specification in the block post_hoc_2026_11_12
+    - date: "2026-11-16"
+      what: >
+        Post hoc, after the results were seen (supervisor's review of the draft): effect sizes and block-bootstrap
+        intervals for all set-vs-A comparisons (src/effect_sizes.py), Clark-West test for the nested comparisons,
+        structural-zero decomposition and open-day evaluation for all targets and horizons
+        (src/structural_zeros.py), feature sets B+, D and D+ (src/posthoc_feature_sets.py), LightGBM
+        hyperparameter grid (src/lgbm_sensitivity.py), supplementary tables (src/supplement.py), reproducibility
+        check of the main forecasts (src/reproducibility_check.py)
+      why: >
+        review of the draft: effect sizes instead of Holm-adjusted p = 1.000, nested-model inference, role of
+        the closed days in the model ranking, asymmetric feature types of Model B, untested redundancy
+        hypothesis, untuned LightGBM, missing MAE/RMSE/WAPE table; specification in the block
+        post_hoc_2026_11_16 at the end of this file; the frozen settings and all existing result files are NOT
+        changed
 
 seed: 42
 
@@ -268,3 +282,188 @@ post_hoc_2026_11_12:
     estimator: "ordinary least squares on standardized regressors (minimum-norm solution for collinear dummies)"
     outputs:
       - results/feature_redundancy.csv
+
+# =====================================================================================================
+# 2026-11-16, post hoc analyses requested in the supervisor's review of the draft (AFTER the results
+# were seen). Nothing above this line was changed by this block, except the log entry in meta.changes.
+# No existing result file is modified: the analyses read results/predictions*.csv or re-run the frozen
+# pipeline with additional feature sets / hyperparameters and write new files only. This specification
+# was written before any of the new code was run. Existing result files that had been read before it
+# was written: metrics.csv, dm_tests.csv, closed_days_*.csv (they motivated items C and F below).
+# Rule for reporting: these analyses show ranges; none of them replaces the frozen specification, and
+# no variant is promoted to "the" result because it looks better.
+# =====================================================================================================
+post_hoc_2026_11_16:
+  status: "post hoc, conducted after the results were seen; the frozen protocol remains the primary analysis"
+  horizons_interpreted: [1, 7]      # h = 28 is computed where it is cheap and reported descriptively only
+
+  feature_sets:                     # items D and E of the review
+    module: src/posthoc_feature_sets.py
+    definitions:
+      "B+": >
+        Model A + SYMMETRIC driver features: for every other KPI the same feature types as for the target
+        itself, i.e. lags features.lag_set(h) (h..h+6 plus the first four weekly lags >= h) and rolling mean
+        and standard deviation over 7 and 28 days of the series shifted by h.
+      "D": >
+        calendar + the driver features of Model B (lags h..h+6 and 7-day rolling mean of the other KPIs),
+        WITHOUT the target's own lags and rolling statistics (no revenue history for the revenue target).
+      "D+": "calendar + the symmetric driver features of B+, without the target's own lags and rolling statistics"
+    targets: {"B+": [revenue, orders, active_customers], "D": [revenue], "D+": [revenue]}
+    models: [ridge, random_forest, lightgbm]     # frozen hyperparameters, refit schedule and origins
+    horizons: [1, 7, 28]
+    leakage_checks: >
+      the runtime checks of backtest.ml_predictions (lag >= h, no same-period KPI, perturbation test at the
+      first and last target date) apply unchanged; tests/test_leakage.py is extended to the three sets
+    comparisons:
+      "B+_vs_A": "nested (A is a subset of B+); DM-HLN two-sided and Clark-West; Holm family of 3 per target x h x loss"
+      "D_vs_A": >
+        NOT nested; DM-HLN two-sided only. Reading: revenue = orders x AOV holds for every day, so lagged
+        revenue at lags h..h+6 is a deterministic function of the lagged orders and AOV in D; D lacks only
+        the weekly revenue lags beyond h+6 and the 7/28-day rolling statistics of revenue. A model on D
+        that is as accurate as Model A is evidence that the driver lags carry the information of the
+        revenue history used by A; it is not a test of equal information content.
+      "D+_vs_A": "as D_vs_A with the same feature types on both sides (same lags, same rolling windows)"
+    outputs:
+      - results/predictions_posthoc_sets.csv
+
+  effect_sizes:                     # item A (and the tests of items B, D, E)
+    module: src/effect_sizes.py
+    comparisons: >
+      every set-vs-A comparison per ML model: B vs A (three targets, results/predictions.csv), A + one
+      driver group vs A and B vs A in the ablation family (revenue, results/predictions_ablation.csv),
+      B+ vs A (three targets), D vs A and D+ vs A (revenue)
+    horizons: [1, 7]
+    evaluation_variants:
+      published: "forecasts as stored"
+      closed_day_rule: >
+        closed_days.apply_closed_day_rule applied on the fly (forecast 0 on Saturdays and England & Wales
+        bank holidays, negative forecasts clipped to 0); same rule as post_hoc_2026_11_12.closed_days,
+        extended here to all targets
+    tests:
+      dm_hln: >
+        evaluate.dm_hln, protocol variance (autocovariances up to lag h-1, equal weights), TWO-SIDED, losses
+        se and ae; unadjusted p-value reported next to the Holm-adjusted one
+      holm_families: >
+        as in the main tests: target x horizon x comparison type x loss. B_vs_A, B+_vs_A, D_vs_A, D+_vs_A:
+        3 tests each; ablation_vs_A: 15 tests (5 sets x 3 models; B vs A appears in this family and in B_vs_A)
+      clark_west: >
+        evaluate.clark_west (Clark & West 2007, MSPE-adjusted): f_t = e_A^2 - (e_set^2 - (yhat_A - yhat_set)^2),
+        H0: mean f <= 0 (no predictive content of the added features in population), ONE-SIDED, same variance
+        estimator as the protocol DM test (autocovariances up to lag h-1, equal weights, same fallback) with
+        the HLN factor and the t(n-1) reference distribution; the p-value from the standard normal
+        distribution recommended by Clark & West is stored alongside. Only for nested comparisons (not D, D+).
+        Holm within the same families. Derived for linear models estimated by least squares: an appropriate
+        check for Ridge (linear, but penalised), a sensitivity analysis only for random forest and LightGBM.
+        It tests predictive content in population, not a finite-sample accuracy gain.
+      not_done: "Giacomini-White: requires a fixed-length (rolling) estimation window; the protocol window is expanding"
+    intervals:
+      method: >
+        circular moving-block bootstrap of the target days (ci_b_minus_a.circular_block_indices): whole days
+        are resampled in blocks, so the paired loss differential keeps its pairing and its serial dependence
+        within blocks; 95% percentile intervals
+      statistics:
+        se_diff: "mean of e_set^2 - e_A^2 (mean squared-error loss differential)"
+        ae_diff: "mean of |e_set| - |e_A| (mean absolute-error loss differential)"
+        mase_diff: "mean of (|e_set| - |e_A|) / scale = MASE_set - MASE_A"
+        mse_change_pct: "100 * (MSE_set / MSE_A - 1)"
+        mae_change_pct: "100 * (MAE_set / MAE_A - 1)"
+        mase_change_pct: "100 * (MASE_set / MASE_A - 1); the statistic of results/ci_b_minus_a.csv"
+      n_resamples: 10000
+      confidence_level: 0.95
+      seed: 42          # generator seeded with [seed, h, block_length] as in ci_b_minus_a: identical draws
+      block_length_days:
+        rationale: >
+          blocks are whole weeks, so that the deterministic weekly pattern of the losses (zero revenue on
+          Saturdays, day-of-week effects) stays intact inside a block; a block must cover the h-1 lags over
+          which h-step forecast errors are dependent by construction. Shortest admissible length: 7 days at
+          h = 1 and 14 days at h = 7 (two weeks >= h + 6), the primary values fixed on 2026-11-12.
+        primary: {1: 7, 7: 14}
+        sensitivity: [7, 14, 21, 28]   # all reported for both horizons (7 at h = 7 only covers lags up to 6)
+      reading: >
+        an improvement larger than -ci_lo is excluded by the interval, smaller ones are not; the paper
+        reports the primary block length and the range of the bound over the sensitivity lengths
+      consistency_check: "revenue, B vs A, mase_change_pct, primary blocks must reproduce results/ci_b_minus_a.csv"
+    outputs:
+      - results/effect_sizes_tests.csv
+      - results/effect_sizes_intervals.csv
+
+  structural_zeros:                 # item C
+    module: src/structural_zeros.py
+    motivation: >
+      results/closed_days_by_daytype.csv (h = 1, 7): random forest and the seasonal naive have almost no
+      error on Saturdays, Ridge has; on the remaining days Ridge is at least as accurate as random forest.
+      The published ranking may therefore depend on the structural zeros.
+    targets: [revenue, orders, active_customers]
+    horizons: [1, 7, 28]
+    known_closed_day: >
+      a target date that is a Saturday or an England & Wales bank holiday of features.UK_BANK_HOLIDAYS
+      (closed_days.closed_day_mask = Model A features cal_dow_5 OR cal_holiday). It is a function of the
+      date only. That the retailer does not trade on these days is an empirical regularity of the data
+      BEFORE the first forecast origin (counts reported per horizon in the checks file); the actual value
+      of the target day is never used. Days that turn out to have zero revenue but are not in this calendar
+      (Easter Sunday 2011-04-24) are NOT known closed days and count as open days.
+    evaluations:
+      published_all_days: "results/predictions.csv, all 305 target days (the protocol evaluation, unchanged)"
+      published_open_days: "the same forecasts, evaluated on the target days that are not known closed days"
+      published_closed_days: "the same forecasts on the known closed days (errors on structural zeros)"
+      rule_all_days: "forecast forced to 0 on known closed days and negative forecasts clipped to 0, all 305 days"
+    mase_denominator: "unchanged: column scale of results/predictions.csv (per origin, in-sample seasonal naive MAE)"
+    ranking: "rank of the 9 configurations by MASE within target x horizon x evaluation (1 = lowest); descriptive"
+    outputs:
+      - results/structural_zeros_metrics.csv
+      - results/structural_zeros_checks.csv
+
+  lgbm_sensitivity:                 # item F
+    module: src/lgbm_sensitivity.py
+    target: revenue
+    horizons: [1, 7, 28]
+    feature_sets: [A, B]
+    grid:                           # full factorial, 48 configurations; fixed before any of them was run
+      num_leaves: [7, 15, 31]
+      min_child_samples: [5, 10, 20, 40]
+      trees_and_learning_rate: [[100, 0.05], [300, 0.05], [1000, 0.05], [100, 0.1]]
+      other: "subsample 0.8, subsample_freq 1, colsample_bytree 0.8, seed and determinism flags as in the protocol"
+      contains: "the protocol configuration (15, 10, 300, 0.05) and the library defaults (31, 20, 100, 0.1)"
+    procedure: >
+      same features, origins, weekly refit and target days as the backtest; nothing is selected: every
+      configuration is evaluated on the test period and the whole distribution is reported. The protocol
+      configuration must reproduce results/predictions.csv (maximum absolute difference is reported).
+    questions:
+      b_vs_a: >
+        per configuration and h in (1, 7): MASE change of B vs A and unadjusted two-sided DM-HLN p-values (se,
+        ae). Reported: range of the change, number of configurations with unadjusted p < 0.05 and their sign.
+        No multiplicity adjustment across the grid (it is a sensitivity analysis, not a test).
+      h1_vs_h28: >
+        per configuration and feature set: MASE(h=1) - MASE(h=28); number of configurations in which the
+        1-day forecast is less accurate than the 28-day forecast.
+    anomaly_diagnostics: >
+      (1) admissibility: the target days are identical across horizons, so the 28-day forecast is an
+      admissible 1-day forecast that uses less information; MAE (unscaled) by horizon for every ML model
+      rules out the MASE denominator as the source. (2) in-sample (training) MAE vs test MAE by horizon,
+      averaged over the weekly refits: overfitting shows as a larger train-test gap at h = 1.
+      (3) the difference |e_h1| - |e_h28| of the protocol configuration by known closed / open days and by
+      calendar month, and the share of the summed difference carried by the 10 days with the largest
+      difference. (4) LightGBM at h = 1 trained without the short lags 1..6 (weekly lags, rolling statistics
+      and calendar kept): if the anomaly comes from the short lags, this restricted model is more accurate.
+    outputs:
+      - results/lgbm_sensitivity.csv
+      - results/lgbm_sensitivity_summary.csv
+      - results/lgbm_h1_anomaly.csv
+
+  supplement:                       # item G
+    module: src/supplement.py
+    content: >
+      supplementary/SUPPLEMENT.md, generated from results/*.csv only: MAE, RMSE, WAPE and MASE of all
+      models and horizons (three targets), the tables of the analyses above. The paper refers to these tables.
+    outputs:
+      - results/supp_point_metrics.csv
+      - supplementary/SUPPLEMENT.md
+
+  reproducibility_check:
+    module: src/reproducibility_check.py
+    what: >
+      after the code changes of 2026-11-16 the frozen backtest (statistical and ML models, sets A, B and the
+      leakage control, three targets, three horizons) is recomputed in memory and compared with
+      results/predictions.csv, which is not rewritten. Tolerance 1e-10 (absolute, in units of the target).
+    outputs:
+      - results/reproducibility_check.csv
