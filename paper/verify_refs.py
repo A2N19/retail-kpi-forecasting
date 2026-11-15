@@ -52,6 +52,19 @@ REFS = [
     # 5th edition has no DOI found; 10.1002/9781118619193 is the 4th edition (2008, without Ljung) -> not used.
     ("box2015", "book_isbn", "9781118675021|10.1111/jtsa.12194",
      "Box, Jenkins, Reinsel & Ljung, Time Series Analysis, 5th ed., Wiley, 2015"),
+    # ---- added 2026-11-16 (review response); each DOI was looked up in Crossref before it was added
+    ("makridakis2022m5", "crossref", "10.1016/j.ijforecast.2021.11.013",
+     "Makridakis, Spiliotis & Assimakopoulos, M5 accuracy competition, IJF 38(4), 1346-1364, 2022"),
+    ("clark2001", "crossref", "10.1016/S0304-4076(01)00071-9",
+     "Clark & McCracken, Journal of Econometrics 105(1), 85-110, 2001"),
+    ("clark2007", "crossref", "10.1016/j.jeconom.2006.05.023",
+     "Clark & West, Journal of Econometrics 138(1), 291-311, 2007"),
+    ("giacomini2006", "crossref", "10.1111/j.1468-0262.2006.00718.x",
+     "Giacomini & White, Econometrica 74(6), 1545-1578, 2006"),
+    ("chen2020agalstm", "crossref", "10.1109/MLBDBI51377.2020.00032",
+     "K. Chen, AGA-LSTM online retail prediction model, MLBDBI 2020, 145-149 (uses Online Retail II)"),
+    ("mishra2026lightgbm", "crossref", "10.1109/ACCESS.2026.3675540",
+     "Mishra et al., LightGBM-SHAP retail demand forecasting, IEEE Access 14, 43613-43633, 2026 (uses Online Retail II)"),
 ]
 
 
@@ -61,6 +74,26 @@ READ_NOTES = {
                    "regression; hybrid LR XGBoost; accuracy-interpretability trade-off",
     "kim2026drivers": "arXiv abstract read 2026-11-03; full text not read",
     "chen2012rfm": "not read; context (intro paper of UCI 'Online Retail', id 352) from UCI API metadata",
+    "chen2012dataset": "citation format checked on the dataset page https://archive.ics.uci.edu/dataset/502/online+retail+ii "
+                       "on 2026-11-16: APA 'Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning "
+                       "Repository. https://doi.org/10.24432/C5CG6D.'; IEEE 'D. Chen. \"Online Retail II,\" UCI Machine "
+                       "Learning Repository, 2012. [Online]. Available: https://doi.org/10.24432/C5CG6D.'",
+    "makridakis2022m5": "abstract only (OpenAlex, 2026-11-16): 42,840 hierarchical unit-sales series of Walmart; the "
+                        "publisher page returned HTTP 403, full text NOT read, so the paper is cited for the "
+                        "benchmark itself and not for which methods won",
+    "clark2001": "abstract only (IDEAS/RePEc, 2026-11-16): asymptotic distributions and critical values of tests of "
+                 "equal accuracy and encompassing for 1-step forecasts from nested parametric models; full text not read",
+    "clark2007": "abstract only (IDEAS/RePEc, 2026-11-16): the larger model adds noise by estimating parameters whose "
+                 "population values are zero; MSPE adjustment; standard normal critical values give a size close to but "
+                 "a little below nominal. The abstract does not state the restriction to linear models estimated by "
+                 "least squares; that statement in the paper follows the supervisor's review, full text not read",
+    "giacomini2006": "abstract only (OpenAlex, 2026-11-16): estimation uncertainty preserved asymptotically, nested and "
+                     "non-nested models, general estimation methods; the requirement of a fixed-length (rolling) "
+                     "estimation window is not in the abstract and follows the supervisor's review, full text not read",
+    "chen2020agalstm": "abstract only (OpenAlex/Crossref, 2026-11-16): LSTM tuned by an adaptive genetic algorithm, "
+                       "forecasts of goods types and total sales volume on Online Retail II; full text not read",
+    "mishra2026lightgbm": "abstract only (OpenAlex/Crossref, 2026-11-16): LightGBM with PFI, PDP, SHAP and ICE for "
+                          "SKU-level daily demand on Online Retail II, 41 engineered features; full text not read",
 }
 
 
