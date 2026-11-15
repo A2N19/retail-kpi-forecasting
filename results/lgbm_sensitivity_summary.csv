@@ -1,0 +1,135 @@
+key,value,description
+n_configurations,48,grid size (full factorial)
+protocol_max_abs_diff_vs_predictions_csv,0.000e+00,protocol configuration recomputed by this module vs results/predictions.csv (revenue units)
+mase_A_h1_protocol,0.8492,protocol configuration
+mase_A_h1_library_default,0.8395,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_A_h1_min,0.7969,lowest MASE over the grid (NOT a selected result)
+mase_A_h1_max,0.9039,highest MASE over the grid
+n_configs_A_h1_below_random_forest,0,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_A_h1_below_ridge,0,"configurations with lower MASE than the published ridge (same feature set), of 48"
+mase_A_h7_protocol,0.799,protocol configuration
+mase_A_h7_library_default,0.8442,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_A_h7_min,0.7521,lowest MASE over the grid (NOT a selected result)
+mase_A_h7_max,0.9346,highest MASE over the grid
+n_configs_A_h7_below_random_forest,2,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_A_h7_below_ridge,19,"configurations with lower MASE than the published ridge (same feature set), of 48"
+mase_A_h28_protocol,0.7873,protocol configuration
+mase_A_h28_library_default,0.8216,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_A_h28_min,0.7361,lowest MASE over the grid (NOT a selected result)
+mase_A_h28_max,0.9568,highest MASE over the grid
+n_configs_A_h28_below_random_forest,7,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_A_h28_below_ridge,29,"configurations with lower MASE than the published ridge (same feature set), of 48"
+n_configs_A_h1_worse_than_h28,33,"configurations in which MASE(h=1) > MASE(h=28), of 48"
+gap_h1_h28_A_min,-0.1027,smallest MASE(h=1) - MASE(h=28)
+gap_h1_h28_A_max,0.1148,largest MASE(h=1) - MASE(h=28)
+gap_h1_h28_A_protocol,0.0619,"MASE(h=1) - MASE(h=28), protocol configuration"
+n_configs_A_h1_worse_than_h28_mcs5,12,of the 12 configurations with min_child_samples = 5
+mase_A_h1_mean_mcs5,0.8253,mean MASE over the 12 configurations with min_child_samples = 5
+mase_A_h7_mean_mcs5,0.7631,mean MASE over the 12 configurations with min_child_samples = 5
+mase_A_h28_mean_mcs5,0.7573,mean MASE over the 12 configurations with min_child_samples = 5
+n_configs_A_h1_worse_than_h28_mcs10,12,of the 12 configurations with min_child_samples = 10
+mase_A_h1_mean_mcs10,0.8433,mean MASE over the 12 configurations with min_child_samples = 10
+mase_A_h7_mean_mcs10,0.8026,mean MASE over the 12 configurations with min_child_samples = 10
+mase_A_h28_mean_mcs10,0.7824,mean MASE over the 12 configurations with min_child_samples = 10
+n_configs_A_h1_worse_than_h28_mcs20,9,of the 12 configurations with min_child_samples = 20
+mase_A_h1_mean_mcs20,0.8525,mean MASE over the 12 configurations with min_child_samples = 20
+mase_A_h7_mean_mcs20,0.8363,mean MASE over the 12 configurations with min_child_samples = 20
+mase_A_h28_mean_mcs20,0.8255,mean MASE over the 12 configurations with min_child_samples = 20
+n_configs_A_h1_worse_than_h28_mcs40,0,of the 12 configurations with min_child_samples = 40
+mase_A_h1_mean_mcs40,0.8377,mean MASE over the 12 configurations with min_child_samples = 40
+mase_A_h7_mean_mcs40,0.8649,mean MASE over the 12 configurations with min_child_samples = 40
+mase_A_h28_mean_mcs40,0.923,mean MASE over the 12 configurations with min_child_samples = 40
+n_configs_A_h1_worse_than_h28_trees100_lr005,6,of the 12 configurations with 100 trees and learning rate 0.05
+mase_A_h1_mean_trees100_lr005,0.8047,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+mase_A_h7_mean_trees100_lr005,0.793,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+mase_A_h28_mean_trees100_lr005,0.8063,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+n_configs_A_h1_worse_than_h28_trees300_lr005,9,of the 12 configurations with 300 trees and learning rate 0.05
+mase_A_h1_mean_trees300_lr005,0.8461,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+mase_A_h7_mean_trees300_lr005,0.8149,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+mase_A_h28_mean_trees300_lr005,0.8184,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+n_configs_A_h1_worse_than_h28_trees1000_lr005,9,of the 12 configurations with 1000 trees and learning rate 0.05
+mase_A_h1_mean_trees1000_lr005,0.8747,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+mase_A_h7_mean_trees1000_lr005,0.8456,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+mase_A_h28_mean_trees1000_lr005,0.8404,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+n_configs_A_h1_worse_than_h28_trees100_lr01,9,of the 12 configurations with 100 trees and learning rate 0.1
+mase_A_h1_mean_trees100_lr01,0.8334,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+mase_A_h7_mean_trees100_lr01,0.8135,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+mase_A_h28_mean_trees100_lr01,0.8231,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+mase_B_h1_protocol,0.8333,protocol configuration
+mase_B_h1_library_default,0.8443,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_B_h1_min,0.7856,lowest MASE over the grid (NOT a selected result)
+mase_B_h1_max,0.8835,highest MASE over the grid
+n_configs_B_h1_below_random_forest,0,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_B_h1_below_ridge,4,"configurations with lower MASE than the published ridge (same feature set), of 48"
+mase_B_h7_protocol,0.7731,protocol configuration
+mase_B_h7_library_default,0.8368,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_B_h7_min,0.7583,lowest MASE over the grid (NOT a selected result)
+mase_B_h7_max,0.8649,highest MASE over the grid
+n_configs_B_h7_below_random_forest,0,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_B_h7_below_ridge,23,"configurations with lower MASE than the published ridge (same feature set), of 48"
+mase_B_h28_protocol,0.785,protocol configuration
+mase_B_h28_library_default,0.8714,"library defaults (31 leaves, min_child_samples 20, 100 trees, learning rate 0.1)"
+mase_B_h28_min,0.7361,lowest MASE over the grid (NOT a selected result)
+mase_B_h28_max,0.9561,highest MASE over the grid
+n_configs_B_h28_below_random_forest,4,"configurations with lower MASE than the published random_forest (same feature set), of 48"
+n_configs_B_h28_below_ridge,26,"configurations with lower MASE than the published ridge (same feature set), of 48"
+n_configs_B_h1_worse_than_h28,29,"configurations in which MASE(h=1) > MASE(h=28), of 48"
+gap_h1_h28_B_min,-0.1051,smallest MASE(h=1) - MASE(h=28)
+gap_h1_h28_B_max,0.0765,largest MASE(h=1) - MASE(h=28)
+gap_h1_h28_B_protocol,0.0484,"MASE(h=1) - MASE(h=28), protocol configuration"
+n_configs_B_h1_worse_than_h28_mcs5,12,of the 12 configurations with min_child_samples = 5
+mase_B_h1_mean_mcs5,0.8061,mean MASE over the 12 configurations with min_child_samples = 5
+mase_B_h7_mean_mcs5,0.7696,mean MASE over the 12 configurations with min_child_samples = 5
+mase_B_h28_mean_mcs5,0.7719,mean MASE over the 12 configurations with min_child_samples = 5
+n_configs_B_h1_worse_than_h28_mcs10,11,of the 12 configurations with min_child_samples = 10
+mase_B_h1_mean_mcs10,0.8169,mean MASE over the 12 configurations with min_child_samples = 10
+mase_B_h7_mean_mcs10,0.7848,mean MASE over the 12 configurations with min_child_samples = 10
+mase_B_h28_mean_mcs10,0.7915,mean MASE over the 12 configurations with min_child_samples = 10
+n_configs_B_h1_worse_than_h28_mcs20,6,of the 12 configurations with min_child_samples = 20
+mase_B_h1_mean_mcs20,0.8416,mean MASE over the 12 configurations with min_child_samples = 20
+mase_B_h7_mean_mcs20,0.8227,mean MASE over the 12 configurations with min_child_samples = 20
+mase_B_h28_mean_mcs20,0.85,mean MASE over the 12 configurations with min_child_samples = 20
+n_configs_B_h1_worse_than_h28_mcs40,0,of the 12 configurations with min_child_samples = 40
+mase_B_h1_mean_mcs40,0.8324,mean MASE over the 12 configurations with min_child_samples = 40
+mase_B_h7_mean_mcs40,0.8429,mean MASE over the 12 configurations with min_child_samples = 40
+mase_B_h28_mean_mcs40,0.9211,mean MASE over the 12 configurations with min_child_samples = 40
+n_configs_B_h1_worse_than_h28_trees100_lr005,6,of the 12 configurations with 100 trees and learning rate 0.05
+mase_B_h1_mean_trees100_lr005,0.7967,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+mase_B_h7_mean_trees100_lr005,0.792,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+mase_B_h28_mean_trees100_lr005,0.8165,mean MASE over the 12 configurations with 100 trees and learning rate 0.05
+n_configs_B_h1_worse_than_h28_trees300_lr005,9,of the 12 configurations with 300 trees and learning rate 0.05
+mase_B_h1_mean_trees300_lr005,0.8296,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+mase_B_h7_mean_trees300_lr005,0.8019,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+mase_B_h28_mean_trees300_lr005,0.8291,mean MASE over the 12 configurations with 300 trees and learning rate 0.05
+n_configs_B_h1_worse_than_h28_trees1000_lr005,9,of the 12 configurations with 1000 trees and learning rate 0.05
+mase_B_h1_mean_trees1000_lr005,0.8486,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+mase_B_h7_mean_trees1000_lr005,0.8113,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+mase_B_h28_mean_trees1000_lr005,0.8488,mean MASE over the 12 configurations with 1000 trees and learning rate 0.05
+n_configs_B_h1_worse_than_h28_trees100_lr01,5,of the 12 configurations with 100 trees and learning rate 0.1
+mase_B_h1_mean_trees100_lr01,0.8221,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+mase_B_h7_mean_trees100_lr01,0.8149,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+mase_B_h28_mean_trees100_lr01,0.8401,mean MASE over the 12 configurations with 100 trees and learning rate 0.1
+b_vs_a_h1_change_min_pct,-5.18,"MASE change B vs A, min over grid"
+b_vs_a_h1_change_max_pct,2.09,"MASE change B vs A, max over grid"
+b_vs_a_h1_change_median_pct,-1.63,median over grid
+b_vs_a_h1_n_b_lower_mase,39,"configurations with B below A, of 48"
+b_vs_a_h1_se_n_unadjusted_p_below_05,0,"configurations with unadjusted two-sided DM-HLN p < 0.05 (se), of 48"
+b_vs_a_h1_se_n_unadjusted_p_below_05_b_better,0,of which Model B is the more accurate one
+b_vs_a_h1_se_min_unadjusted_p,0.1365,smallest unadjusted p over the grid (no multiplicity adjustment across 48 configurations)
+b_vs_a_h1_se_n_unadjusted_p_below_05_distinct_forecasts,0,of which distinct forecast series (configurations whose leaf-size limit makes num_leaves irrelevant coincide)
+b_vs_a_h1_ae_n_unadjusted_p_below_05,0,"configurations with unadjusted two-sided DM-HLN p < 0.05 (ae), of 48"
+b_vs_a_h1_ae_n_unadjusted_p_below_05_b_better,0,of which Model B is the more accurate one
+b_vs_a_h1_ae_min_unadjusted_p,0.0637,smallest unadjusted p over the grid (no multiplicity adjustment across 48 configurations)
+b_vs_a_h1_ae_n_unadjusted_p_below_05_distinct_forecasts,0,of which distinct forecast series (configurations whose leaf-size limit makes num_leaves irrelevant coincide)
+b_vs_a_h7_change_min_pct,-7.81,"MASE change B vs A, min over grid"
+b_vs_a_h7_change_max_pct,3.9,"MASE change B vs A, max over grid"
+b_vs_a_h7_change_median_pct,-1.08,median over grid
+b_vs_a_h7_n_b_lower_mase,33,"configurations with B below A, of 48"
+b_vs_a_h7_se_n_unadjusted_p_below_05,0,"configurations with unadjusted two-sided DM-HLN p < 0.05 (se), of 48"
+b_vs_a_h7_se_n_unadjusted_p_below_05_b_better,0,of which Model B is the more accurate one
+b_vs_a_h7_se_min_unadjusted_p,0.2713,smallest unadjusted p over the grid (no multiplicity adjustment across 48 configurations)
+b_vs_a_h7_se_n_unadjusted_p_below_05_distinct_forecasts,0,of which distinct forecast series (configurations whose leaf-size limit makes num_leaves irrelevant coincide)
+b_vs_a_h7_ae_n_unadjusted_p_below_05,2,"configurations with unadjusted two-sided DM-HLN p < 0.05 (ae), of 48"
+b_vs_a_h7_ae_n_unadjusted_p_below_05_b_better,2,of which Model B is the more accurate one
+b_vs_a_h7_ae_min_unadjusted_p,0.0227,smallest unadjusted p over the grid (no multiplicity adjustment across 48 configurations)
+b_vs_a_h7_ae_n_unadjusted_p_below_05_distinct_forecasts,1,of which distinct forecast series (configurations whose leaf-size limit makes num_leaves irrelevant coincide)

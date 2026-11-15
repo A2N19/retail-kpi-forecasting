@@ -30,7 +30,7 @@ def daily():
 
 
 @pytest.mark.parametrize("h", [1, 7, 28])
-@pytest.mark.parametrize("fs", ["A", "B"])
+@pytest.mark.parametrize("fs", ["A", "B", "B+", "D", "D+"])  # B+, D, D+: post hoc sets of 2026-11-16
 @pytest.mark.parametrize("target", ["revenue", "orders", "active_customers"])
 def test_legal_sets_pass(daily, target, h, fs):
     F = make_features(daily, target, h, fs)
@@ -76,3 +76,50 @@ def test_same_origins():
     L.check_same_origins({"m1": a, "m2": a})
     with pytest.raises(AssertionError):
         L.check_same_origins({"m1": a, "m2": a[1:]})
+
+
+# ----------------------------------------------------------------------------- post hoc sets (2026-11-16)
+@pytest.mark.parametrize("h", [1, 7, 28])
+def test_symmetric_set_gives_drivers_the_feature_types_of_the_target(daily, h):
+    """B+ = A + for every other KPI the same lags and rolling statistics as for the target itself."""
+    A = feature_columns(make_features(daily, "revenue", h, "A"))
+    Bp = feature_columns(make_features(daily, "revenue", h, "B+"))
+    assert set(A) <= set(Bp)
+    own = sorted(n[len("own_"):] for n in A if n.startswith("own_"))
+    for k in ["orders", "active_customers", "aov", "cancellation_rate"]:
+        assert sorted(n[len(k) + 1:] for n in Bp if n.startswith(k + "_")) == own
+    assert not [n for n in Bp if n.startswith("revenue_")]  # the target is never its own driver
+
+
+@pytest.mark.parametrize("h", [1, 7, 28])
+def test_driver_only_sets_have_no_own_history(daily, h):
+    """D = B without the target's own lags and rolling statistics; D+ likewise for B+; calendar kept."""
+    for full, drivers_only in [("B", "D"), ("B+", "D+")]:
+        F, Dn = make_features(daily, "revenue", h, full), make_features(daily, "revenue", h, drivers_only)
+        expected = [n for n in feature_columns(F) if not n.startswith("own_")]
+        assert feature_columns(Dn) == expected
+        assert Dn[expected].equals(F[expected])
+
+
+def test_frozen_sets_are_not_changed_by_the_post_hoc_sets(daily):
+    """Model B keeps lags h..h+6 and the 7-day mean only (protocol.yaml features.model_B)."""
+    for h in [1, 7, 28]:
+        B = feature_columns(make_features(daily, "revenue", h, "B"))
+        drivers = [n for n in B if n.startswith(("orders_", "active_customers_", "aov_", "cancellation_rate_"))]
+        assert len(drivers) == 4 * 8 and not [n for n in drivers if "rstd" in n or "rmean28" in n]
+        assert sorted(int(n.rsplit("_lag", 1)[1]) for n in drivers if n.startswith("orders_lag")) == list(range(h, h + 7))
+
+
+@pytest.mark.parametrize("fs", ["B+", "D+"])
+def test_driver_rolling_features_use_the_shifted_series(daily, fs):
+    h = 7
+    F = make_features(daily, "revenue", h, fs)
+    for k in ["orders", "aov"]:
+        for w in (7, 28):
+            L.check_rolling_is_shifted(daily[k], F[f"{k}_rmean{w}"], w, h)
+            assert np.allclose(F[f"{k}_rstd{w}"], daily[k].shift(h).rolling(w).std(), equal_nan=True)
+
+
+def test_unknown_feature_set_is_rejected(daily):
+    with pytest.raises(ValueError):
+        make_features(daily, "revenue", 1, "C")

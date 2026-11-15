@@ -36,9 +36,17 @@ STEPS = [
     ("closed_days", lambda m: m.main()),  # post hoc sensitivity analysis (2026-11-12); writes new files only
     ("ci_b_minus_a", lambda m: m.main()),  # post hoc block-bootstrap intervals for B vs A (2026-11-12)
     ("feature_redundancy", lambda m: m.main()),  # post hoc descriptive table (2026-11-12); writes a new file only
+    # post hoc analyses of 2026-11-16 (review response); each writes new files only
+    ("structural_zeros", lambda m: m.main()),       # closed days and the model ranking, all targets and horizons
+    ("posthoc_feature_sets", lambda m: m.main()),   # forecasts of the sets B+, D, D+
+    ("effect_sizes", lambda m: m.main()),           # unadjusted p, block-bootstrap intervals, Clark-West
+    ("cw_placebo", lambda m: m.main()),             # placebo calibration of the nested-model tests
+    ("lgbm_sensitivity", lambda m: m.main()),       # LightGBM hyperparameter grid
+    ("reproducibility_check", lambda m: m.main()),  # main forecasts recomputed vs results/predictions.csv
     ("figures", lambda m: m.main()),
     ("prediction_figures", lambda m: m.main()),
     ("paper_numbers", lambda m: m.main()),
+    ("supplement", lambda m: m.main()),  # supplementary/SUPPLEMENT.md from results/*.csv
 ]
 
 

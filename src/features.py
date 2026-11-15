@@ -7,6 +7,12 @@ Feature sets
   A      own-target lags + own-target rolling statistics + calendar
   B      A + lags / rolling means of the other KPIs (orders, active customers, AOV, cancellation rate, revenue)
   leaky  B + SAME-DAY values of the other KPIs (forbidden; used only for the leakage control experiment)
+
+Post hoc sets (2026-11-16, protocol.yaml block post_hoc_2026_11_16.feature_sets; sets A, B and leaky unchanged)
+  B+     A + SYMMETRIC driver features: for every other KPI the same feature types as for the target
+         (lags lag_set(h), rolling mean and std over 7 and 28 days of the series shifted by h)
+  D      calendar + the driver features of B, without the target's own lags and rolling statistics
+  D+     calendar + the symmetric driver features of B+, without the target's own lags and rolling statistics
 """
 
 from __future__ import annotations
@@ -49,7 +55,9 @@ def calendar_features(index: pd.DatetimeIndex) -> pd.DataFrame:
 def make_features(daily: pd.DataFrame, target: str, h: int, feature_set: str) -> pd.DataFrame:
     """Return a frame indexed by target date T with column 'y' and feature columns (NaN rows not dropped)."""
     others = [c for c in KPIS if c != target]
-    if feature_set in {"B", "leaky"}:
+    own = feature_set not in {"D", "D+"}        # post hoc sets D, D+: no own history of the target
+    symmetric = feature_set in {"B+", "D+"}     # post hoc sets B+, D+: drivers get the feature types of the target
+    if feature_set in {"B", "leaky", "B+", "D", "D+"}:
         groups = others
     elif feature_set == "A":
         groups = []
@@ -64,19 +72,28 @@ def make_features(daily: pd.DataFrame, target: str, h: int, feature_set: str) ->
     cols: dict[str, pd.Series] = {}
 
     y = s[target]
-    for L in lag_set(h):
-        cols[f"own_lag{L}"] = y.shift(L)
-    past = y.shift(h)
-    for w in (7, 28):
-        cols[f"own_rmean{w}"] = past.rolling(w).mean()
-        cols[f"own_rstd{w}"] = past.rolling(w).std()
+    if own:
+        for L in lag_set(h):
+            cols[f"own_lag{L}"] = y.shift(L)
+        past = y.shift(h)
+        for w in (7, 28):
+            cols[f"own_rmean{w}"] = past.rolling(w).mean()
+            cols[f"own_rstd{w}"] = past.rolling(w).std()
 
     for k in others:  # fixed KPI order so that column order does not depend on the set definition
         if k in groups:
             x = s[k]
-            for L in range(h, h + 7):
-                cols[f"{k}_lag{L}"] = x.shift(L)
-            cols[f"{k}_rmean7"] = x.shift(h).rolling(7).mean()
+            if symmetric:  # same feature types as the target's own history
+                for L in lag_set(h):
+                    cols[f"{k}_lag{L}"] = x.shift(L)
+                past_k = x.shift(h)
+                for w in (7, 28):
+                    cols[f"{k}_rmean{w}"] = past_k.rolling(w).mean()
+                    cols[f"{k}_rstd{w}"] = past_k.rolling(w).std()
+            else:
+                for L in range(h, h + 7):
+                    cols[f"{k}_lag{L}"] = x.shift(L)
+                cols[f"{k}_rmean7"] = x.shift(h).rolling(7).mean()
 
     if feature_set == "leaky":
         for k in [c for c in LEAKY_SAME_DAY if c != target]:

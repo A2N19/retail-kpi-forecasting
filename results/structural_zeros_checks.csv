@@ -1,0 +1,84 @@
+key,value,description
+published_all_days_max_abs_diff_vs_metrics_csv,4.99e-07,mase/mae/rmse/wape vs results/metrics.csv
+open_plus_closed_contribution_equals_published_mase_max_abs_diff,3.3e-16,decomposition identity
+test_n_days,305,target days per horizon
+test_n_known_closed_days,49,Saturdays and bank holidays among the target days
+test_n_open_days,256,target days that are not known closed days
+test_n_known_closed_days_zero_revenue,49,known closed target days on which revenue is zero
+test_n_open_days_zero_revenue,1,open target days on which revenue is zero (not covered by the rule)
+pre_origin_h1_revenue_saturday_zero_of_total,61/62,days of type saturday up to the first forecast origin (2011-02-06): zero revenue / all
+pre_origin_h1_revenue_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-02-06): zero revenue / all
+pre_origin_h7_revenue_saturday_zero_of_total,60/61,days of type saturday up to the first forecast origin (2011-01-31): zero revenue / all
+pre_origin_h7_revenue_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-31): zero revenue / all
+pre_origin_h28_revenue_saturday_zero_of_total,57/58,days of type saturday up to the first forecast origin (2011-01-10): zero revenue / all
+pre_origin_h28_revenue_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-10): zero revenue / all
+test_n_known_closed_days_zero_orders,49,known closed target days on which orders is zero
+test_n_open_days_zero_orders,1,open target days on which orders is zero (not covered by the rule)
+pre_origin_h1_orders_saturday_zero_of_total,61/62,days of type saturday up to the first forecast origin (2011-02-06): zero orders / all
+pre_origin_h1_orders_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-02-06): zero orders / all
+pre_origin_h7_orders_saturday_zero_of_total,60/61,days of type saturday up to the first forecast origin (2011-01-31): zero orders / all
+pre_origin_h7_orders_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-31): zero orders / all
+pre_origin_h28_orders_saturday_zero_of_total,57/58,days of type saturday up to the first forecast origin (2011-01-10): zero orders / all
+pre_origin_h28_orders_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-10): zero orders / all
+test_n_known_closed_days_zero_active_customers,49,known closed target days on which active_customers is zero
+test_n_open_days_zero_active_customers,1,open target days on which active_customers is zero (not covered by the rule)
+pre_origin_h1_active_customers_saturday_zero_of_total,61/62,days of type saturday up to the first forecast origin (2011-02-06): zero active_customers / all
+pre_origin_h1_active_customers_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-02-06): zero active_customers / all
+pre_origin_h7_active_customers_saturday_zero_of_total,60/61,days of type saturday up to the first forecast origin (2011-01-31): zero active_customers / all
+pre_origin_h7_active_customers_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-31): zero active_customers / all
+pre_origin_h28_active_customers_saturday_zero_of_total,57/58,days of type saturday up to the first forecast origin (2011-01-10): zero active_customers / all
+pre_origin_h28_active_customers_bank_holiday_zero_of_total,11/11,days of type bank_holiday up to the first forecast origin (2011-01-10): zero active_customers / all
+rule_n_forced_to_zero_active_customers_h1,359,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_active_customers_h1,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_active_customers_h7,363,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_active_customers_h7,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_active_customers_h28,351,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_active_customers_h28,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_orders_h1,358,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_orders_h1,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_orders_h7,361,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_orders_h7,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_orders_h28,365,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_orders_h28,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_revenue_h1,368,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_revenue_h1,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_revenue_h7,369,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_revenue_h7,0,"negative forecasts clipped on open days, over the nine configurations"
+rule_n_forced_to_zero_revenue_h28,374,"forecasts changed on known closed days, over the nine configurations"
+rule_n_negative_clipped_on_open_days_revenue_h28,0,"negative forecasts clipped on open days, over the nine configurations"
+best_active_customers_h1_published_all_days,random_forest[A],configuration with the lowest MASE
+best_active_customers_h1_published_open_days,ridge[B],configuration with the lowest MASE
+best_active_customers_h1_rule_all_days,ridge[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_active_customers_h1,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_active_customers_h7_published_all_days,random_forest[A],configuration with the lowest MASE
+best_active_customers_h7_published_open_days,ridge[A],configuration with the lowest MASE
+best_active_customers_h7_rule_all_days,ridge[A],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_active_customers_h7,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_active_customers_h28_published_all_days,random_forest[A],configuration with the lowest MASE
+best_active_customers_h28_published_open_days,lightgbm[B],configuration with the lowest MASE
+best_active_customers_h28_rule_all_days,lightgbm[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_active_customers_h28,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_orders_h1_published_all_days,random_forest[A],configuration with the lowest MASE
+best_orders_h1_published_open_days,ridge[B],configuration with the lowest MASE
+best_orders_h1_rule_all_days,ridge[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_orders_h1,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_orders_h7_published_all_days,random_forest[A],configuration with the lowest MASE
+best_orders_h7_published_open_days,ridge[B],configuration with the lowest MASE
+best_orders_h7_rule_all_days,ridge[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_orders_h7,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_orders_h28_published_all_days,random_forest[A],configuration with the lowest MASE
+best_orders_h28_published_open_days,ridge[A],configuration with the lowest MASE
+best_orders_h28_rule_all_days,ridge[A],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_orders_h28,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_revenue_h1_published_all_days,random_forest[A],configuration with the lowest MASE
+best_revenue_h1_published_open_days,ridge[B],configuration with the lowest MASE
+best_revenue_h1_rule_all_days,ridge[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_revenue_h1,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_revenue_h7_published_all_days,random_forest[B],configuration with the lowest MASE
+best_revenue_h7_published_open_days,lightgbm[B],configuration with the lowest MASE
+best_revenue_h7_rule_all_days,lightgbm[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_revenue_h7,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days
+best_revenue_h28_published_all_days,random_forest[A],configuration with the lowest MASE
+best_revenue_h28_published_open_days,lightgbm[B],configuration with the lowest MASE
+best_revenue_h28_rule_all_days,lightgbm[B],configuration with the lowest MASE
+open_days_and_rule_rankings_identical_revenue_h28,True,the ranking on open days equals the ranking under the rule when no forecast is clipped on open days

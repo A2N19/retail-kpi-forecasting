@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from evaluate import dm_hln, holm, mase_scale, point_metrics  # noqa: E402
+from evaluate import clark_west, dm_hln, holm, mase_scale, point_metrics  # noqa: E402
 
 
 def test_mase_scale_manual():
@@ -70,3 +70,65 @@ def test_holm():
     p = pd.Series([0.01, 0.04, 0.03, 0.005])
     adj = holm(p)
     assert adj.tolist() == pytest.approx([0.03, 0.06, 0.06, 0.02])
+
+
+# ----------------------------------------------------------------------------- Clark-West (post hoc, 2026-11-16)
+def _nested_forecasts(beta: float, n: int = 400, seed: int = 0):
+    """One-step forecasts of y = beta * x + noise from a null model (0) and from a model that estimates beta."""
+    rng = np.random.default_rng(seed)
+    x, eps = rng.normal(size=n + 200), rng.normal(size=n + 200)
+    y = beta * x + eps
+    f_small, f_large = np.zeros(n), np.empty(n)
+    for i in range(n):
+        t = 200 + i
+        b = np.dot(x[:t], y[:t]) / np.dot(x[:t], x[:t])  # expanding-window OLS
+        f_large[i] = b * x[t]
+    return y[200:], f_small, f_large
+
+
+def test_clark_west_statistic_matches_manual_formula_at_h1():
+    y, f1, f2 = _nested_forecasts(0.3)
+    r = clark_west(y, f1, f2, 1)
+    f = (y - f1) ** 2 - ((y - f2) ** 2 - (f1 - f2) ** 2)
+    n = len(f)
+    raw = f.mean() / np.sqrt(np.var(f) / n)
+    assert r["cw_mean_f"] == pytest.approx(f.mean())
+    assert r["cw_stat"] == pytest.approx(raw * np.sqrt((n - 1) / n))  # HLN factor at h = 1
+    assert r["cw_adjustment"] == pytest.approx(np.mean((f1 - f2) ** 2))
+    assert r["mspe_small"] == pytest.approx(np.mean((y - f1) ** 2))
+
+
+def test_clark_west_detects_predictive_content_and_is_one_sided():
+    y, f1, f2 = _nested_forecasts(0.5)
+    r = clark_west(y, f1, f2, 1)
+    assert r["cw_stat"] > 3 and r["cw_p_value"] < 0.001 and r["cw_p_value_normal"] < 0.001
+    worse = clark_west(y, f1, -f2, 1)  # larger model with the wrong sign: strong evidence, wrong direction
+    assert worse["cw_stat"] < 0 and worse["cw_p_value"] > 0.5  # a one-sided test cannot reject here
+
+
+def test_clark_west_adjustment_makes_it_less_conservative_than_dm_under_the_null():
+    """Under H0 (beta = 0) the larger model has the larger MSPE; the adjusted mean is above the raw difference."""
+    y, f1, f2 = _nested_forecasts(0.0, seed=3)
+    r = clark_west(y, f1, f2, 1)
+    assert r["mspe_large"] > r["mspe_small"]
+    assert r["cw_mean_f"] == pytest.approx(r["mspe_small"] - r["mspe_large"] + r["cw_adjustment"])
+    assert r["cw_mean_f"] > r["mspe_small"] - r["mspe_large"]
+
+
+def test_clark_west_identical_forecasts():
+    y, f1, _ = _nested_forecasts(0.2)
+    r = clark_west(y, f1, f1.copy(), 7)
+    assert r["cw_stat"] == 0.0 and r["cw_p_value"] == 1.0 and r["cw_variance_status"] == "zero_variance"
+
+
+def test_clark_west_uses_the_protocol_variance():
+    """Same autocovariance truncation (lags up to h-1, equal weights) as dm_hln."""
+    y, f1, f2 = _nested_forecasts(0.3, seed=5)
+    h = 7
+    f = (y - f1) ** 2 - ((y - f2) ** 2 - (f1 - f2) ** 2)
+    n = len(f)
+    fc = f - f.mean()
+    gamma = [np.dot(fc[k:], fc[:n - k]) / n for k in range(h)]
+    var = (gamma[0] + 2 * sum(gamma[1:])) / n
+    expected = f.mean() / np.sqrt(var) * np.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    assert clark_west(y, f1, f2, h)["cw_stat"] == pytest.approx(expected)
