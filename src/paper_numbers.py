@@ -257,10 +257,12 @@ def main() -> None:
             "dm_tests.csv", "AE loss, Holm p vs seasonal naive")
     cs = pd.read_csv(RES / "eda_country_share.csv").set_index("Country")
     add("n_countries_clean", len(cs), "eda_country_share.csv", "countries in clean non-cancelled lines")
-    add("uk_share_revenue_pct", round(100 * float(cs.at["United Kingdom", "share_revenue"]), 1),
-        "eda_country_share.csv", "UK share of gross revenue (clean, KPI period)")
-    add("uk_share_lines_pct", round(100 * float(cs.at["United Kingdom", "share_lines"]), 1),
-        "eda_country_share.csv", "UK share of lines (clean, KPI period)")
+    # computed from the unrounded columns (2026-11-16: the rounded share_revenue 0.8535 had been rounded a
+    # second time to 85.4; the share is 85.35%, i.e. 85.3)
+    add("uk_share_revenue_pct", round(100 * float(cs.at["United Kingdom", "gross_revenue"] / cs["gross_revenue"].sum()), 1),
+        "eda_country_share.csv", "UK share of gross revenue (clean, KPI period), from gross_revenue")
+    add("uk_share_lines_pct", round(100 * float(cs.at["United Kingdom", "n_lines"] / cs["n_lines"].sum()), 1),
+        "eda_country_share.csv", "UK share of lines (clean, KPI period), from n_lines")
 
     vs = pd.read_csv(RES / "dm_variance_summary.csv").set_index("h")
     add("dmvar_h28_n_tests", int(vs.at[28, "n_tests"]), "dm_variance_summary.csv", "comparisons diagnosed at h=28")
@@ -642,6 +644,52 @@ def main() -> None:
     mh = an[(an.diagnostic == "mae_by_horizon") & (an.feature_set == "A") & (an.group == "lightgbm") & (an.metric == "mae")].set_index("h")["value"]
     for h in [1, 28]:
         add(f"lg_mae_A_h{h}", round(float(mh[h]), 0), "lgbm_h1_anomaly.csv", "protocol LightGBM (A): MAE in pounds")
+
+    # ---------------- added after the independent audit of 2026-11-16: unadjusted results of the secondary analyses
+    ia = ivp[(ivp.family == "ablation_vs_A") & (ivp.feature_set != "B") & (ivp.block_role == "primary")]
+    add("abl_n_ci_single", len(ia), "effect_sizes_intervals.csv", "intervals for A + one driver group vs A (4 groups x 3 models x h=1,7)")
+    add("abl_n_ci_single_excl_zero", int((~ia.includes_zero).sum()), "effect_sizes_intervals.csv", "of which exclude zero")
+    ea = esp[(esp.family == "ablation_vs_A") & (esp.loss == "ae")].set_index(["h", "model", "feature_set"])
+    for (m, fs, tag) in [("ridge", "A+aov", "ridge_aov_h1"), ("random_forest", "A+cancellation_rate", "rf_canc_h1")]:
+        r = ia[(ia.h == 1) & (ia.model == m) & (ia.feature_set == fs)].iloc[0]
+        assert not r.includes_zero
+        add(f"abl_ci_lo_{tag}_pct", round(float(r.ci_lo), 1), "effect_sizes_intervals.csv", f"{fs} vs A, {m}, h=1: lower bound")
+        add(f"abl_ci_hi_{tag}_pct", round(float(r.ci_hi), 1), "effect_sizes_intervals.csv", f"{fs} vs A, {m}, h=1: upper bound")
+        add(f"abl_p_ae_unadj_{tag}", round(float(ea.at[(1, m, fs), "p_value"]), 3), "effect_sizes_tests.csv",
+            f"{fs} vs A, {m}, h=1: unadjusted DM p (AE)")
+        add(f"abl_p_ae_holm_{tag}", round(float(ea.at[(1, m, fs), "p_holm"]), 3), "effect_sizes_tests.csv",
+            f"{fs} vs A, {m}, h=1: Holm DM p (AE), family of 15")
+    idp = ivp[(ivp.family == "D+_vs_A") & (ivp.block_role == "primary")]
+    add("dplus_n_ci_excl_zero", int((~idp.includes_zero).sum()), "effect_sizes_intervals.csv", "D+ vs A intervals that exclude zero (of 6)")
+    r = idp[~idp.includes_zero].iloc[0]
+    add("dplus_ci_excl_case", f"{r.model}_h{r.h}", "effect_sizes_intervals.csv", "the D+ interval that excludes zero")
+    add("dplus_ci_excl_lo_pct", round(float(r.ci_lo), 1), "effect_sizes_intervals.csv", "its lower bound")
+    add("dplus_ci_excl_hi_pct", round(float(r.ci_hi), 2), "effect_sizes_intervals.csv", "its upper bound (two decimals: it is close to zero)")
+    add("d_n_ci_excl_zero", int((~ivp[(ivp.family == "D_vs_A") & (ivp.block_role == "primary")].includes_zero).sum()),
+        "effect_sizes_intervals.csv", "D vs A intervals that exclude zero (of 6)")
+    cdr = pd.read_csv(RES / "dm_tests_closed_days_rule.csv")
+    vsar = cdr[cdr.family == "vs_sarima"]
+    add("cd_n_tests_vs_sarima", len(vsar), "dm_tests_closed_days_rule.csv", "closed-day rule: ML vs SARIMA tests (6 configurations x h=1,7 x 2 losses)")
+    add("cd_n_sig_better_vs_sarima", int(((vsar.p_holm < 0.05) & (vsar.mean_loss_diff < 0)).sum()), "dm_tests_closed_days_rule.csv",
+        "closed-day rule: ML significantly MORE accurate than SARIMA")
+    worse = vsar[(vsar.p_holm < 0.05) & (vsar.mean_loss_diff > 0)]
+    add("cd_n_sig_worse_vs_sarima", len(worse), "dm_tests_closed_days_rule.csv", "closed-day rule: ML significantly LESS accurate than SARIMA")
+    add("cd_sig_worse_vs_sarima_cases", ";".join(f"{r.model_1}_h{r.h}_{r.loss}" for r in worse.itertuples()),
+        "dm_tests_closed_days_rule.csv", "these cases")
+    for r in worse.itertuples():
+        add(f"cd_p_holm_vs_sarima_{r.model_1.replace('[', '').replace(']', '')}_h{r.h}_{r.loss}", round(float(r.p_holm), 3),
+            "dm_tests_closed_days_rule.csv", "closed-day rule: Holm p, LightGBM less accurate than SARIMA")
+    for h in [1, 7, 28]:
+        b = sg[(sg.target == "revenue") & (sg.feature_set == "B") & (sg.h == h)].set_index("group")["share"]
+        add(f"shap_rank_calendar_B_h{h}", int(b.rank(ascending=False)["calendar"]), "shap_groups.csv",
+            "rank of the calendar group by SHAP share, LightGBM B, revenue (1 = largest of 7 groups)")
+        g = pi[(pi.target == "revenue") & (pi.feature_set == "B") & (pi.model == "lightgbm") & (pi.h == h)].set_index("group")["mae_increase_mean"]
+        add(f"perm_rank_calendar_lgbm_B_h{h}", int(g.rank(ascending=False)["calendar"]), "permutation_importance.csv",
+            "rank of the calendar group by permutation importance, LightGBM B, revenue")
+    lgt = pd.read_csv(RES / "lgbm_sensitivity.csv")
+    s7 = lgt[(lgt.feature_set == "B") & (lgt.h == 7) & (lgt.p_value_b_vs_a_ae < 0.05)]
+    add("lg_n_unadj_sig_ae_b_better", int((s7.dm_hln_b_vs_a_ae < 0).sum()), "lgbm_sensitivity.csv",
+        "grid configurations with unadjusted p < 0.05 (AE, h=7) in which Model B is the more accurate one")
 
     # ---------------- kernel comparison: where can decisions differ?
     add("n_dm_tests_h7", int((mm17.h == 7).sum()), "dm_tests.csv", "main DM tests at h=7 (both losses, 3 targets)")

@@ -116,7 +116,7 @@ unchanged):
 | Supplementary tables S1 to S10 (S1: MASE, MAE, RMSE, WAPE of all models and horizons) | `src/supplement.py` | `supplementary/SUPPLEMENT.md`, `results/supp_point_metrics.csv` |
 | Main forecasts recomputed with the current code and compared with `results/predictions.csv` (tolerance 1e-10) | `src/reproducibility_check.py` | `results/reproducibility_check.csv` |
 
-The response to the review, item by item, is in [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md).
+The response to the review, item by item, is in [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md) (in Russian).
 
 ## Repository structure
 

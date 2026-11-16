@@ -179,8 +179,8 @@ p_holm_ae_ets_vs_sn_h1,0.058,dm_tests.csv,"AE loss, Holm p vs seasonal naive"
 p_holm_ae_ets_vs_sn_h7,0.149,dm_tests.csv,"AE loss, Holm p vs seasonal naive"
 p_holm_ae_sarima_vs_sn_h7,0.053,dm_tests.csv,"AE loss, Holm p vs seasonal naive"
 n_countries_clean,43,eda_country_share.csv,countries in clean non-cancelled lines
-uk_share_revenue_pct,85.4,eda_country_share.csv,"UK share of gross revenue (clean, KPI period)"
-uk_share_lines_pct,92.0,eda_country_share.csv,"UK share of lines (clean, KPI period)"
+uk_share_revenue_pct,85.3,eda_country_share.csv,"UK share of gross revenue (clean, KPI period), from gross_revenue"
+uk_share_lines_pct,92.1,eda_country_share.csv,"UK share of lines (clean, KPI period), from n_lines"
 dmvar_h28_n_tests,66,dm_variance_summary.csv,comparisons diagnosed at h=28
 dmvar_h28_share_below_half_pct,12.0,dm_variance_summary.csv,% with rectangular variance < 0.5 x lag-0 variance
 dmvar_h28_ratio_min,-0.07,dm_variance_summary.csv,min ratio
@@ -477,6 +477,34 @@ lg_anom_mase_no_short_lags,0.837,lgbm_h1_anomaly.csv,"protocol LightGBM (A), h=1
 lg_anom_p_no_short_lags,0.579,lgbm_h1_anomaly.csv,"unadjusted DM p (AE), without short lags vs all lags"
 lg_mae_A_h1,8819.0,lgbm_h1_anomaly.csv,protocol LightGBM (A): MAE in pounds
 lg_mae_A_h28,8189.0,lgbm_h1_anomaly.csv,protocol LightGBM (A): MAE in pounds
+abl_n_ci_single,24,effect_sizes_intervals.csv,"intervals for A + one driver group vs A (4 groups x 3 models x h=1,7)"
+abl_n_ci_single_excl_zero,2,effect_sizes_intervals.csv,of which exclude zero
+abl_ci_lo_ridge_aov_h1_pct,-2.5,effect_sizes_intervals.csv,"A+aov vs A, ridge, h=1: lower bound"
+abl_ci_hi_ridge_aov_h1_pct,-0.3,effect_sizes_intervals.csv,"A+aov vs A, ridge, h=1: upper bound"
+abl_p_ae_unadj_ridge_aov_h1,0.035,effect_sizes_tests.csv,"A+aov vs A, ridge, h=1: unadjusted DM p (AE)"
+abl_p_ae_holm_ridge_aov_h1,0.491,effect_sizes_tests.csv,"A+aov vs A, ridge, h=1: Holm DM p (AE), family of 15"
+abl_ci_lo_rf_canc_h1_pct,0.9,effect_sizes_intervals.csv,"A+cancellation_rate vs A, random_forest, h=1: lower bound"
+abl_ci_hi_rf_canc_h1_pct,4.9,effect_sizes_intervals.csv,"A+cancellation_rate vs A, random_forest, h=1: upper bound"
+abl_p_ae_unadj_rf_canc_h1,0.009,effect_sizes_tests.csv,"A+cancellation_rate vs A, random_forest, h=1: unadjusted DM p (AE)"
+abl_p_ae_holm_rf_canc_h1,0.136,effect_sizes_tests.csv,"A+cancellation_rate vs A, random_forest, h=1: Holm DM p (AE), family of 15"
+dplus_n_ci_excl_zero,1,effect_sizes_intervals.csv,D+ vs A intervals that exclude zero (of 6)
+dplus_ci_excl_case,lightgbm_h1,effect_sizes_intervals.csv,the D+ interval that excludes zero
+dplus_ci_excl_lo_pct,-11.8,effect_sizes_intervals.csv,its lower bound
+dplus_ci_excl_hi_pct,-0.01,effect_sizes_intervals.csv,its upper bound (two decimals: it is close to zero)
+d_n_ci_excl_zero,0,effect_sizes_intervals.csv,D vs A intervals that exclude zero (of 6)
+cd_n_tests_vs_sarima,24,dm_tests_closed_days_rule.csv,"closed-day rule: ML vs SARIMA tests (6 configurations x h=1,7 x 2 losses)"
+cd_n_sig_better_vs_sarima,0,dm_tests_closed_days_rule.csv,closed-day rule: ML significantly MORE accurate than SARIMA
+cd_n_sig_worse_vs_sarima,2,dm_tests_closed_days_rule.csv,closed-day rule: ML significantly LESS accurate than SARIMA
+cd_sig_worse_vs_sarima_cases,lightgbm[A]_h1_ae;lightgbm[B]_h1_se,dm_tests_closed_days_rule.csv,these cases
+cd_p_holm_vs_sarima_lightgbmA_h1_ae,0.045,dm_tests_closed_days_rule.csv,"closed-day rule: Holm p, LightGBM less accurate than SARIMA"
+cd_p_holm_vs_sarima_lightgbmB_h1_se,0.038,dm_tests_closed_days_rule.csv,"closed-day rule: Holm p, LightGBM less accurate than SARIMA"
+shap_rank_calendar_B_h1,3,shap_groups.csv,"rank of the calendar group by SHAP share, LightGBM B, revenue (1 = largest of 7 groups)"
+perm_rank_calendar_lgbm_B_h1,1,permutation_importance.csv,"rank of the calendar group by permutation importance, LightGBM B, revenue"
+shap_rank_calendar_B_h7,2,shap_groups.csv,"rank of the calendar group by SHAP share, LightGBM B, revenue (1 = largest of 7 groups)"
+perm_rank_calendar_lgbm_B_h7,1,permutation_importance.csv,"rank of the calendar group by permutation importance, LightGBM B, revenue"
+shap_rank_calendar_B_h28,1,shap_groups.csv,"rank of the calendar group by SHAP share, LightGBM B, revenue (1 = largest of 7 groups)"
+perm_rank_calendar_lgbm_B_h28,1,permutation_importance.csv,"rank of the calendar group by permutation importance, LightGBM B, revenue"
+lg_n_unadj_sig_ae_b_better,2,lgbm_sensitivity.csv,"grid configurations with unadjusted p < 0.05 (AE, h=7) in which Model B is the more accurate one"
 n_dm_tests_h7,102,dm_tests.csv,"main DM tests at h=7 (both losses, 3 targets)"
 n_dm_decisions_changed_bartlett_h1,0,dm_tests_bartlett.csv,decisions differing between kernels at h=1 (weights coincide)
 abl_n_tests_h17_both_losses,60,ablation_groups.csv,"ablation tests at h=1,7, both losses (not part of the 204)"

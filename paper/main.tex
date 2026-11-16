@@ -177,8 +177,9 @@ mean of the other four KPIs, revenue among them.
 
 Leakage is tested automatically. Each lag must be at least $h$; same-period KPIs are forbidden; and a
 perturbation test overwrites all KPI values after $T-h$ with random noise and requires the features at $T$
-to be unchanged. These checks run in the unit tests and at every step of the backtest, also for the post hoc
-feature sets; a deliberately leaky feature set fails all three.
+to be unchanged. These checks run in the unit tests and in every backtest run (the perturbation test at the
+first and last target date), also for the post hoc feature sets; a deliberately leaky feature set fails all
+three.
 
 \subsection{Models, metrics and tests}\label{sec:models}
 Baselines are the seasonal naive forecast ($m=7$), additive ETS~\cite{hyndman2002} and
@@ -218,7 +219,7 @@ ours expands. All DM tests are repeated with Bartlett weights $1-k/h$.
 The backtest covers three targets (revenue, orders, active customers), three horizons, six models and two
 feature sets, plus the leakage control. This paper focuses on revenue; orders and active customers are
 reported for the B-vs-A comparison only. The leakage control repeats Model~B for Ridge and LightGBM and adds
-the values of orders, active customers, AOV, cancellation rate and quantity sold on the target day itself. % src/features.py: LEAKY_SAME_DAY (*_lag0 features)
+the target day's own orders, active customers, AOV, cancellation rate and quantity sold. % src/features.py: LEAKY_SAME_DAY (*_lag0 features)
 Feature attributions are computed with TreeSHAP~\cite{lundberg2017shap} for every out-of-sample LightGBM
 forecast and aggregated by feature group; group permutation importance is computed as a cross-check. The code, configuration, result files and a
 supplement with Tables~S1--S10 are available at \url{https://github.com/A2N19/retail-kpi-forecasting}. After
@@ -238,14 +239,15 @@ $p=0.149$ at $h=7$) and neither does SARIMA at $h=7$ ($p=0.053$). % dm_tests.csv
 Against ETS the answer depends on the loss: with absolute error, 4 of 6 ML configurations are significantly
 more accurate at $h=1$ and 6 of 6 at $h=7$; with squared error none is after the Holm adjustment.
 % pn: n_sig_vs_ets_ae_h1 n_sig_vs_ets_ae_h7 n_sig_vs_ets_se_h1 n_sig_vs_ets_se_h7
-ML models were not tested against SARIMA.
+The protocol does not test ML models against SARIMA.
 
 \emph{Closed days and the ranking (post hoc).} Random forest has the lowest MASE at every horizon in
 Table~\ref{tab:mase}, but this ranking rests on the days on which the retailer is closed. The test period
 contains 49 known closed days (43 Saturdays and 6 bank holidays, all with zero revenue) and 256 open days.
-On the closed days at $h=1$ the MASE is 0.154 for random forest, 0.281 for the seasonal naive forecast and
-0.466 for Ridge (Model~A). On the open days the six best configurations lie between 0.853 (Ridge with
-Model~B) and 0.875 (ETS), and random forest with Model~A ranks 5th, 3rd and 3rd of nine at $h=1$, 7 and 28. Across the three targets and three
+On the closed days at $h=1$ the MASE is 0.154 for random forest and 0.466 for Ridge (both with Model~A) and
+0.281 for the seasonal naive forecast. On the open days at the same horizon the six best configurations lie
+between 0.853 (Ridge with Model~B) and 0.875 (ETS), and random forest with Model~A ranks 5th, 3rd and 3rd of
+nine at $h=1$, 7 and 28. Across the three targets and three
 horizons, a random forest has the lowest MASE in 9 of 9 cells on all days and in none on open days
 (Table~S2). We therefore do not name a best model.
 % pn: sz_n_closed cd_test_n_saturday cd_test_n_bank_holiday sz_n_open
@@ -255,14 +257,16 @@ horizons, a random forest has the lowest MASE in 9 of 9 cells on all days and in
 
 The same holds for the comparison with ETS. Setting every forecast to zero on known closed days is a rule
 that uses the date only: Saturdays and bank holidays are calendar features of the ML models, and before the
-first forecast origin 57 of 58 Saturdays and 11 of 11 bank holidays had zero revenue. The rule ranks the
+earliest forecast origin 57 of 58 Saturdays and 11 of 11 bank holidays had zero revenue. The rule ranks the
 models as the open days do. It lowers the MASE of ETS from 0.872 to 0.734 at $h=1$ and from 0.915 to 0.798 at
 $h=7$, and no ML configuration is then significantly more accurate than ETS under either loss. The
 absolute-error advantage over ETS in the protocol results therefore reflects access to the closed-day
 calendar, which ETS and SARIMA do not have. Against the seasonal naive forecast the ML configurations remain
 significant under the rule, with one exception (LightGBM with Model~A at $h=7$ under squared error,
-$p=0.051$).
+$p=0.051$). Against SARIMA, tested under the rule only, no ML configuration is significantly more accurate,
+and LightGBM is less accurate at $h=1$ in 2 of the 24 tests ($p=0.045$ and $0.038$).
 % pn: cd_p_holm_se_lightgbmA_vs_sn_h7
+% pn: cd_n_sig_better_vs_sarima cd_n_sig_worse_vs_sarima cd_n_tests_vs_sarima cd_p_holm_vs_sarima_lightgbmA_h1_ae cd_p_holm_vs_sarima_lightgbmB_h1_se
 % pn: sz_pre_origin_saturdays_zero sz_pre_origin_saturdays_total sz_pre_origin_bank_holidays_zero sz_pre_origin_bank_holidays_total
 % pn: cd_mase_a_ets_h1 cd_mase_b_ets_h1 cd_mase_a_ets_h7 cd_mase_b_ets_h7
 % pn: cd_n_sig_vs_ets_se_h1 cd_n_sig_vs_ets_ae_h1 cd_n_sig_vs_ets_se_h7 cd_n_sig_vs_ets_ae_h7
@@ -281,8 +285,7 @@ This is not an effect of the Holm adjustment: the smallest unadjusted $p$-value 
 \emph{Effect size (post hoc).} All 18 intervals for the MASE change include zero, at every block length
 from 7 to 28 days. For revenue they exclude gains larger than 3.1\% (Ridge), 4.3\% (random forest) and
 8.4\% (LightGBM), or 3.2\%, 4.6\% and 8.6\% at the least favourable block length; for orders and active
-customers the lower bounds lie between $-7.3\%$ and $-1.8\%$. The design thus rules out large improvements,
-not improvements of a few percent.
+customers the lower bounds lie between $-7.3\%$ and $-1.8\%$.
 % pn: es_n_ci_b_vs_a es_n_ci_b_vs_a_incl_zero es_block_length_max
 % pn: ci_a_max_excluded_gain_ridge_pct ci_a_max_excluded_gain_random_forest_pct ci_a_max_excluded_gain_lightgbm_pct
 % pn: es_excl_gain_allblocks_ridge_pct es_excl_gain_allblocks_rf_pct es_excl_gain_allblocks_lgbm_pct
@@ -298,7 +301,8 @@ horizons for Ridge (Table~S7). For Ridge, where the test is calibrated, the unad
 0.05 in 3 of 6 comparisons, all at $h=1$ (revenue: $p=0.044$, Holm-adjusted $0.119$). This is weak evidence
 that the lagged KPIs have predictive content for the linear model at $h=1$; it does not translate into a
 detectable gain in accuracy. The real KPIs are nevertheless not noise: permuted KPIs raise the
-MASE of Ridge and random forest by 1.7--3.5\% on average, and the real KPIs do not (Table~\ref{tab:bva}).
+MASE of Ridge and random forest by 1.7--3.5\% on average, and the real KPIs do not detectably
+(Table~\ref{tab:bva}).
 % pn: cw_n_holm_sig_b_vs_a cw_n_tests_b_vs_a cw_n_holm_sig_b_vs_a_lgbm cw_n_holm_sig_b_vs_a_ridge cw_p_holm_ridge_ac_h1
 % pn: plc_cw_rej_lgbm_h1_pct plc_cw_rej_lgbm_h7_pct plc_n_perm plc_cw_rej_rf_h1_pct plc_cw_rej_rf_h7_pct plc_cw_rej_ridge_min_pct plc_cw_rej_ridge_max_pct
 % pn: cw_n_unadj_sig_b_vs_a_ridge cw_n_per_model cw_p_unadj_rev_ridge_h1 cw_p_holm_rev_ridge_h1
@@ -314,13 +318,14 @@ $p_{\mathrm{AE}}=0.049$, Holm-adjusted $0.148$), in the one configuration in whi
 MASE as well ($-3.0\%$ on average); for Ridge the Clark--West test rejects for revenue at $h=1$
 (Holm-adjusted $p=0.007$). Dropping the revenue history instead and keeping the calendar and the KPI features
 of Model~B (Model~D) changes the MASE by $-5.6\%$ to $+1.0\%$ relative to Model~A; none of the 24 tests for
-Model~D and its symmetric variant is significant. The lagged KPIs can thus replace the revenue history without
+Model~D and its symmetric variant is significant (one interval excludes zero: LightGBM with the symmetric
+variant at $h=1$, $[-11.8,\,-0.01]\%$). The lagged KPIs can thus replace the revenue history without
 a detectable loss, as the identity implies, although intervals within $-5.2\%$ and $+6.7\%$ (Ridge, random
 forest) do not establish equivalence (Tables~S5, S6).
 % pn: bp_rev_change_min_pct bp_rev_change_max_pct bp_n_tests bp_n_holm_sig_better bp_n_holm_sig bp_holm_sig_mae_change_pct bp_holm_sig_p
 % pn: bp_rev_n_ci_excl_zero bp_rev_n_ci bp_rev_ci_excl_lo_pct bp_rev_ci_excl_hi_pct bp_rev_ci_excl_p_ae bp_rev_ci_excl_p_holm_ae
 % pn: plc_mase_change_mean_lgbm_h1_pct cw_p_holm_bplus_ridge_rev_h1
-% pn: d_change_min_pct d_change_max_pct d_all_n_tests d_all_n_holm_sig
+% pn: d_change_min_pct d_change_max_pct d_all_n_tests d_all_n_holm_sig dplus_n_ci_excl_zero dplus_ci_excl_lo_pct dplus_ci_excl_hi_pct
 % pn: d_ridge_rf_ci_lo_min_pct d_ridge_rf_ci_hi_max_pct
 % sources: effect_sizes_tests.csv, effect_sizes_intervals.csv (families B+_vs_A, D_vs_A, D+_vs_A), cw_placebo_summary.csv
 
@@ -329,8 +334,9 @@ forest) do not establish equivalence (Tables~S5, S6).
 \emph{LightGBM settings (post hoc).} Over a grid of 48 LightGBM configurations fixed in advance (number of
 leaves, minimum leaf size, number of trees and learning rate), none of which was selected, the MASE change
 of Model~B ranges from $-5.2\%$ to $+2.1\%$ at $h=1$ and from $-7.8\%$ to $+3.9\%$ at $h=7$. No configuration
-has an unadjusted $p<0.05$ with squared error and 2 have with absolute error at $h=7$ (one distinct forecast
-series, $p=0.023$, unadjusted over the grid; Table~S8).
+has an unadjusted $p<0.05$ with squared error and 2 have with absolute error at $h=7$, in favour of Model~B
+(one distinct forecast series, $p=0.023$, unadjusted over the grid; Table~S8).
+% pn: lg_n_unadj_sig_ae_b_better
 % pn: lg_n_configs lg_b_vs_a_h1_min_pct lg_b_vs_a_h1_max_pct lg_b_vs_a_h7_min_pct lg_b_vs_a_h7_max_pct
 % pn: lg_n_unadj_sig_se lg_n_unadj_sig_ae lg_n_unadj_sig_ae_distinct lg_min_unadj_p
 % source: lgbm_sensitivity_summary.csv
@@ -343,32 +349,36 @@ family of 3 tests (Table~\ref{tab:bva}) and the ablation family of 15 tests (fiv
 models).
 % ablation_groups.csv: abl_holm_family_size; dm_tests.csv: holm_family_size_b_vs_a
 No group differs significantly from Model~A under any loss or variance estimator. % ablation_groups.csv: abl_n_sig_h1h7_se, _ae, _se_bartlett, _ae_bartlett (all 0)
-Under the closed-day rule none of the DM tests of this section is significant either (Tables~S3--S6).
-% pn: es_rule_n_holm_sig
+Without the adjustment, 2 of the 24 intervals for single groups exclude zero, in opposite directions: AOV
+for Ridge at $h=1$ ($[-2.5,\,-0.3]\%$, $p_{\mathrm{AE}}=0.035$) and cancellation rate for random forest at
+$h=1$ ($[+0.9,\,+4.9]\%$, $p_{\mathrm{AE}}=0.009$). Under the closed-day rule none of the DM tests of this section is significant
+after the Holm adjustment either (Tables~S3--S6).
+% pn: es_rule_n_holm_sig abl_n_ci_single_excl_zero abl_n_ci_single
+% pn: abl_ci_lo_ridge_aov_h1_pct abl_ci_hi_ridge_aov_h1_pct abl_p_ae_unadj_ridge_aov_h1 abl_ci_lo_rf_canc_h1_pct abl_ci_hi_rf_canc_h1_pct abl_p_ae_unadj_rf_canc_h1
 
 \input{tab_ablation.tex}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{fig_rq2_b_vs_a_h17.png}
+\includegraphics[width=0.78\textwidth]{fig_rq2_b_vs_a_h17.png}
 \caption{Relative MASE change of Model~B vs.\ Model~A for each target, model and horizon $h\in\{1,7\}$
 (negative: Model~B more accurate). No difference is significant (Holm-adjusted DM-HLN, $p\ge0.05$).}
 \label{fig:bva}
 \end{figure*}
 
-\subsection{RQ3: horizons and feature attributions}
+\subsection{RQ3: horizons and feature attributions}\label{sec:rq3}
 Descriptively (Table~\ref{tab:mase}), from $h=1$ to $h=28$ the MASE of random forest (Model~A) rises from
 0.752 to 0.758 and that of Ridge (Model~A) from 0.796 to 0.818, while LightGBM (Model~A) falls from 0.849 to % metrics.csv: mase_rev_random_forest_A_h1/h28, mase_rev_ridge_A_h1/h28, mase_rev_lightgbm_A_h1/h28
 0.787. The target days are the same at every horizon, so a 28-day forecast is an admissible 1-day forecast:
 LightGBM at $h=1$ is less accurate than a version of itself that uses less information. The grid suggests
 that this reflects regularization rather than the data (post hoc). The 1-day forecast is the less accurate
 one in 33 of 48 configurations with Model~A, but in none of the 12 with a minimum leaf size of 40, and the
-gap grows with the number of trees: the mean MASE at $h=1$ is 0.805 with 100 trees and 0.875 with 1,000,
-against 0.806 and 0.840 at $h=28$. The short lags alone do not explain it (without lags 1 to 6: MASE 0.837,
-$p=0.579$), and no grid configuration reaches the random forest at $h=1$ (lowest MASE 0.797).
+gap grows with the number of trees: at a learning rate of 0.05 the mean MASE at $h=1$ is 0.805 with 100 trees
+and 0.875 with 1,000, against 0.806 and 0.840 at $h=28$. The short lags alone do not explain it (without lags 1 to 6: MASE 0.837,
+$p=0.579$).
 % pn: lg_n_h1_worse_A lg_n_configs lg_n_h1_worse_A_mcs40
 % pn: lg_mase_A_h1_mean_trees100_lr005 lg_mase_A_h1_mean_trees1000_lr005 lg_mase_A_h28_mean_trees100_lr005 lg_mase_A_h28_mean_trees1000_lr005
-% pn: lg_anom_mase_no_short_lags lg_anom_p_no_short_lags lg_mase_A_h1_min lg_n_A_h1_below_rf
+% pn: lg_anom_mase_no_short_lags lg_anom_p_no_short_lags
 % sources: lgbm_sensitivity_summary.csv, lgbm_h1_anomaly.csv
 
 Fig.~\ref{fig:shap} shows the share of mean absolute SHAP values by feature group for LightGBM with Model~B.
@@ -376,12 +386,14 @@ The lagged driver KPIs receive 48\%, 44\% and 41\% of the attribution at $h=1$, 
 % shap_groups.csv: shap_drivers_B_h1/h7/h28_pct
 These shares are not importances. SHAP divides the credit among correlated features, and lagged revenue is
 itself a function of lagged orders and AOV, so attribution moves to the KPIs without any gain in accuracy.
-Group permutation importance, which measures the loss of accuracy, disagrees with the SHAP shares: it ranks
-the calendar group first for both Ridge and LightGBM at all horizons. % permutation_importance.csv: perm_top_*
+Group permutation importance, which measures the loss of accuracy, weights the groups differently: with
+Model~B it ranks the calendar first for both Ridge and LightGBM at all horizons, whereas by SHAP share the
+calendar is only 3rd of the seven groups at $h=1$ and 1st at $h=28$. % permutation_importance.csv: perm_top_*
+% pn: shap_rank_calendar_B_h1 shap_rank_calendar_B_h28 perm_rank_calendar_lgbm_B_h1 perm_rank_calendar_lgbm_B_h28
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{fig_rq3_shap_groups.png}
+\includegraphics[width=0.72\columnwidth]{fig_rq3_shap_groups.png}
 \caption{Share of mean $|$SHAP$|$ by feature group for out-of-sample LightGBM revenue forecasts (Model~B).
 Shares sum to 100\% before rounding; displayed values are rounded.}
 \label{fig:shap}
@@ -392,13 +404,12 @@ Adding the target day's own KPIs reduces the MASE of Ridge and LightGBM from 0.7
 at the three horizons. Orders and AOV of the target day determine its revenue exactly, so this number is not
 a general estimate of how much leakage inflates accuracy: it shows how closely these two models approximate
 the product of two leaked features. The control illustrates that same-period KPIs turn forecasting
-into reconstruction; such forecasts cannot be issued, because the features are unavailable at the origin.
+into reconstruction; such forecasts cannot be issued.
 % figures/fig_leakage_control.png (in the repository) shows the same numbers; removed from the paper for space
 
 \subsection{Robustness}\label{sec:robust}
-Excluding Saturdays raises all MASE values (seasonal naive: 1.142 at % metrics.csv: mase_rev_nosat_sn_h1
-$h=1$); on this subset none of the 18 B-vs-A comparisons at $h=1$ and $h=7$ is significant under either loss, % dm_tests_no_saturdays.csv: n_b_vs_a_nosat_h17_se, n_b_sig_any_nosat_h17_se, n_b_sig_any_nosat_h17_ae
-although the gaps left in the forecast sequence make the DM variance an approximation. Of the 204 main
+Without Saturdays none of the 18 B-vs-A comparisons at $h=1$ and $h=7$ is significant under either loss % dm_tests_no_saturdays.csv: n_b_vs_a_nosat_h17_se, n_b_sig_any_nosat_h17_se, n_b_sig_any_nosat_h17_ae
+(the gaps left in the forecast sequence make the DM variance an approximation). Of the 204 main
 tests at $h=1$ and $h=7$ (the 60 ablation tests are not counted), 7 decisions differ between the protocol
 variance and Bartlett weights. All 7 are at $h=7$: at $h=1$ both estimators use the lag-0 variance only and
 coincide (Table~S9).
@@ -408,50 +419,53 @@ coincide (Table~S9).
 % =====================================================================================
 \section{Discussion and Limitations}\label{sec:limits}
 The lagged driver KPIs did not improve the forecasts detectably, and the post hoc analyses delimit this
-statement in three ways. First, it concerns size: gains above 3--9\% are excluded, smaller ones are not.
+statement in three ways. First, it concerns size: gains above 3.1--8.4\% are excluded, smaller ones are not.
 Second, it does not say that the KPIs are uninformative. They carry the revenue history and add its
-decomposition; a model built on them alone is not detectably less accurate than Model~A, permuted KPIs degrade accuracy while
-real ones do not, and for Ridge the nested-model test points to predictive content at $h=1$. What cannot be
+decomposition; a model built on them alone is not detectably less accurate than Model~A, for Ridge and random
+forest permuted KPIs degrade accuracy while real ones do not, and for Ridge the nested-model test points to
+predictive content at $h=1$. What cannot be
 distinguished from zero is their net contribution over Model~A, as in the different design
 of~\cite{kim2026drivers}. Third, overlap is only part of the explanation: on
 trading days a linear regression on the Model~A features explains 70--78\% of the variance of lagged orders,
-active customers and AOV, but only 13--15\% for the lagged cancellation rate, which yields no gain either
-(Table~\ref{tab:abl}). A further candidate is that recent history adds little at this frequency: random
-forest is almost as accurate 28 days ahead as 1 day ahead (Table~\ref{tab:mase}).
+active customers and AOV in sample, but only 13--15\% for the lagged cancellation rate, which yields no
+significant gain either (Table~\ref{tab:abl}).
 % pn: fr_r2_in_3kpi_min_pct fr_r2_in_3kpi_max_pct fr_r2_in_cancel_min_pct fr_r2_in_cancel_max_pct
-% source: feature_redundancy.csv (ranges over lags and h=1,7); the range 3--9% rounds the bounds of Section V-B
+% pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct
+% source: feature_redundancy.csv (in-sample R2, ranges over lags and h=1,7), ci_b_minus_a.csv
 
-Limitations: (i) a single online retailer whose sales are mostly domestic (United Kingdom: 85.4\% of gross % eda_country_share.csv: uk_share_revenue_pct
-revenue), with one test year that includes one Q4 peak; the intervals bound the effect for this period only;
+Limitations: (i) a single online retailer whose sales are mostly domestic (United Kingdom: 85.3\% of gross
+revenue) and a single test period of 305 days with one Q4 peak; the intervals bound the effect for this
+period only;
 (ii) hyperparameters were not tuned inside the training windows; the grid shows that the LightGBM results,
 unlike the B-vs-A conclusion, depend on them; (iii) the model ranking depends on the treatment of closed
 days (Section~\ref{sec:rq1}); one zero-revenue test day (Easter Sunday, 24~April~2011) is not in the
 closed-day calendar and counts as open; (iv) the Clark--West test is calibrated here for Ridge only, and the
 placebo uses 40 replications and a null (independent KPIs) stronger than the absence of additional
-predictive content; the DM tests are not calibrated for nested models; (v) ML models are re-estimated weekly
-rather than daily; (vi) $p$-values for $h=28$ are not interpreted: the protocol variance estimate is unstable at this horizon
-(negative or below half of the lag-0 variance in 8 of the 66 squared-error comparisons; never negative at
-$h=1$ or $h=7$);
-(vii) all analyses marked post hoc were added after the main results had been seen, most of them in response
-to reviews of the draft, and none replaces the protocol specification; (viii) the SARIMA optimizer did not
+predictive content; the DM tests are not calibrated for nested models; (v) $p$-values for $h=28$ are not
+interpreted, because the protocol variance estimate is unstable there (negative or below half of the lag-0
+variance in 8 of the 66 squared-error comparisons, ablation included);
+(vi) all analyses marked post hoc were added after the main results had been seen, most of them in response
+to reviews of the draft, and none replaces the protocol specification; (vii) the SARIMA optimizer did not
 report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$.
+% pn: uk_share_revenue_pct test_days
 % pn: plc_n_perm cd_test_zero_revenue_days_outside_calendar cd_not_converged_sarima cd_n_origins
-% pn: dmvar_h28_n_tests dmvar_h28_n_small_or_negative fallback_h17_total
+% pn: dmvar_h28_n_tests dmvar_h28_n_small_or_negative
 % source: closed_days_checks.csv, cw_placebo_summary.csv, dm_variance_diagnostics.csv, dm_fallback_counts.csv
 
 % =====================================================================================
 \section{Conclusion}
 Under a leakage-safe rolling-origin protocol, adding lagged orders, active customers, AOV and cancellation
 rate to revenue history and calendar features produced no statistically significant improvement of daily
-revenue forecasts at 1 and 7 days, for any of three models and three targets. The result is the same with
-unadjusted $p$-values, with symmetric KPI features, with one KPI group at a time, over a LightGBM
-hyperparameter grid and under a closed-day rule. It is a bounded null result and not evidence of absence: the
+revenue forecasts at 1 and 7 days, for any of three models and three targets, also without the Holm
+adjustment. With symmetric KPI features, one KPI group at a time, a LightGBM hyperparameter grid or a
+closed-day rule, no Holm-adjusted test favours the KPIs either; unadjusted, isolated comparisons in these
+secondary analyses fall below $p=0.05$ in both directions. It is a bounded null result and not evidence of absence: the
 95\% intervals exclude gains above 3.1--8.4\%, depending on the model, and for the linear model a test for
 nested models indicates some predictive content at 1 day that does not become a detectable gain. ML models
 are significantly more accurate than a seasonal naive forecast, but their advantage over ETS and the lead of
 random forest disappear once closed days are handled by a calendar rule; we name no best model. We recommend
-that KPI forecasting studies report effect-size intervals with their ablations, check nested-model tests
-with a placebo before applying them to tree ensembles, and evaluate open and closed days separately.
+reporting effect-size intervals with ablations, checking nested-model tests with a placebo before applying
+them to tree ensembles, and evaluating open and closed days separately.
 % pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct
 
 % =====================================================================================
@@ -459,7 +473,7 @@ with a placebo before applying them to tree ensembles, and evaluate open and clo
 The authors thank M.\,Zh.\ Sergaziev for supervision and guidance throughout this research. The authors
 used Claude (Anthropic) via Claude Code \CHECK[: versions] to develop and review the analysis code and unit
 tests \CHECK[: confirm scope], to review the draft, and to implement the post hoc analyses in
-Sections~\ref{sec:rq1}, \ref{sec:rq2}, \ref{sec:robust} and~\ref{sec:limits}. \CHECK[: state whether and in
+Sections~\ref{sec:rq1}, \ref{sec:rq2}, \ref{sec:rq3}, \ref{sec:robust} and~\ref{sec:limits}. \CHECK[: state whether and in
 which sections it drafted or edited text] All numbers are produced by the published code; the authors
 verified the code, results and text and take full responsibility for the content.
 

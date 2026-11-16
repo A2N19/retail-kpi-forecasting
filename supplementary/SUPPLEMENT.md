@@ -312,14 +312,14 @@ D: calendar plus the driver features of Model B, no revenue lags or rolling stat
 
 Source: `results/cw_placebo_summary.csv` (replications in `results/cw_placebo.csv`). The four driver KPI series are permuted jointly over the calendar days, so they carry no information about revenue; Model B is rebuilt and backtested as in the protocol and compared with the unchanged Model A. Rejection rate = share of replications with p < 0.05 (Clark-West one-sided; DM two-sided). A valid test rejects in about 5% of the replications. This check was specified after the Clark-West results had been seen.
 
-| h | Model | replications | CW rejection rate | DM (SE) rejection rate | DM (AE) rejection rate | placebo ΔMASE % (min to max) | real B ΔMASE % | CW stat real B | placebo CW stat, 95% quantile | share placebo CW ≥ real B |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | Ridge | 40 | 0.050 | 0.275 | 0.400 | -0.8 to +4.6 | -0.5 | 1.72 | 1.47 | 0.050 |
-| 1 | Random forest | 40 | 0.150 | 0.050 | 0.175 | -1.4 to +4.9 | 0.3 | 0.69 | 2.18 | 0.550 |
-| 1 | LightGBM | 40 | 1.000 | 0.100 | 0.100 | -8.6 to +2.8 | -1.9 | 1.76 | 4.81 | 1.000 |
-| 7 | Ridge | 40 | 0.050 | 0.350 | 0.550 | +0.1 to +5.8 | 0.6 | 0.85 | 1.56 | 0.200 |
-| 7 | Random forest | 40 | 0.000 | 0.275 | 0.500 | +0.8 to +6.0 | -0.0 | 1.13 | 0.56 | 0.000 |
-| 7 | LightGBM | 40 | 0.150 | 0.000 | 0.075 | -0.3 to +8.1 | -3.2 | 2.66 | 1.98 | 0.000 |
+| h | Model | replications | CW rejection rate | DM (SE) rejection rate | DM (AE) rejection rate | placebo ΔMASE % mean | placebo ΔMASE % (min to max) | real B ΔMASE % | CW stat real B | placebo CW stat, 95% quantile | share placebo CW ≥ real B |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Ridge | 40 | 0.050 | 0.275 | 0.400 | 2.1 | -0.8 to +4.6 | -0.5 | 1.72 | 1.47 | 0.050 |
+| 1 | Random forest | 40 | 0.150 | 0.050 | 0.175 | 1.7 | -1.4 to +4.9 | 0.3 | 0.69 | 2.18 | 0.550 |
+| 1 | LightGBM | 40 | 1.000 | 0.100 | 0.100 | -3.0 | -8.6 to +2.8 | -1.9 | 1.76 | 4.81 | 1.000 |
+| 7 | Ridge | 40 | 0.050 | 0.350 | 0.550 | 3.2 | +0.1 to +5.8 | 0.6 | 0.85 | 1.56 | 0.200 |
+| 7 | Random forest | 40 | 0.000 | 0.275 | 0.500 | 3.5 | +0.8 to +6.0 | -0.0 | 1.13 | 0.56 | 0.000 |
+| 7 | LightGBM | 40 | 0.150 | 0.000 | 0.075 | 4.3 | -0.3 to +8.1 | -3.2 | 2.66 | 1.98 | 0.000 |
 
 ## Table S8. LightGBM hyperparameter grid (revenue)
 

@@ -176,6 +176,7 @@ def main() -> None:
         "h": pl.h, "Model": pl.model.map(MODEL), "replications": pl.n_permutations,
         "CW rejection rate": pl.cw_rejection_rate_5pct, "DM (SE) rejection rate": pl.dm_se_rejection_rate_5pct_two_sided,
         "DM (AE) rejection rate": pl.dm_ae_rejection_rate_5pct_two_sided,
+        "placebo ΔMASE % mean": pl.mase_change_placebo_mean_pct,
         "placebo ΔMASE % (min to max)": [f"{a:+.1f} to {b:+.1f}" for a, b in zip(pl.mase_change_placebo_min_pct, pl.mase_change_placebo_max_pct)],
         "real B ΔMASE %": pl.mase_change_real_B_pct, "CW stat real B": pl.cw_stat_real_B,
         "placebo CW stat, 95% quantile": pl.cw_stat_placebo_q95,
@@ -186,7 +187,7 @@ def main() -> None:
           "is rebuilt and backtested as in the protocol and compared with the unchanged Model A. Rejection rate = "
           "share of replications with p < 0.05 (Clark-West one-sided; DM two-sided). A valid test rejects in about "
           "5% of the replications. This check was specified after the Clark-West results had been seen.", "",
-          md_table(x, {"real B ΔMASE %": 1, "CW stat real B": 2, "placebo CW stat, 95% quantile": 2,
+          md_table(x, {"real B ΔMASE %": 1, "placebo ΔMASE % mean": 1, "CW stat real B": 2, "placebo CW stat, 95% quantile": 2,
                        "CW rejection rate": 3, "DM (SE) rejection rate": 3, "DM (AE) rejection rate": 3,
                        "share placebo CW ≥ real B": 3}), ""]
 

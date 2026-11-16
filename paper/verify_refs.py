@@ -134,7 +134,10 @@ def from_crossref(m: dict) -> dict:
         al = [a for a in al if a.get("family")]
     authors = " and ".join(_author(a) for a in al)
     year = (m.get("published-print") or m.get("published-online") or m.get("issued"))["date-parts"][0][0]
-    return {"title": html.unescape(m["title"][0]), "author": authors,
+    title = html.unescape(m["title"][0])
+    if m.get("subtitle") and m["subtitle"][0].strip().lower() not in title.lower():
+        title += ": " + html.unescape(m["subtitle"][0]).strip()  # e.g. "Leakage in data mining: Formulation, ..."
+    return {"title": title, "author": authors,
             "journal": html.unescape((m.get("container-title") or [""])[0]),
             "volume": m.get("volume", ""), "number": m.get("issue", ""), "pages": m.get("page", ""),
             "year": str(year), "doi": m.get("DOI", ""), "publisher": m.get("publisher", ""),
