@@ -781,8 +781,9 @@ def main() -> None:
              + f"{int(cia.at[(7, 'ridge'), 'block_length_days'])} days at $h=7$, "
              + f"{int(xa.n_resamples.iloc[0]):,}".replace(",", "{,}") + r" resamples. $p_{\mathrm{SE}}$, "
              r"$p_{\mathrm{AE}}$: unadjusted two-sided DM-HLN $p$-values (Holm-adjusted: all $\ge"
-             + f"{holm_min:.3f}" + r"$). $p_{\mathrm{CW}}$: unadjusted one-sided Clark--West $p$-value (post hoc; "
-             r"a check for Ridge only, see text).}",
+             + f"{holm_min:.3f}" + r"$). $p_{\mathrm{CW}}$: unadjusted one-sided Clark--West $p$-value for Ridge "
+             r"(post hoc, exploratory); not reported for the tree ensembles, for which the test is not calibrated "
+             r"(see text).}",
              r"\label{tab:bva}", r"\begin{tabular}{llrcccc}", r"\toprule",
              r"$h$ & Model & $\Delta$, \% & 95\% CI, \% & $p_{\mathrm{SE}}$ & $p_{\mathrm{AE}}$ & $p_{\mathrm{CW}}$ \\",
              r"\midrule"]
@@ -795,7 +796,7 @@ def main() -> None:
             ds = "0.0" if dv == 0 else f"{dv:+.1f}"
             lines.append(f"{h} & {tshort[m]} & {ds} & $[{r.ci_lo_pct:+.1f},\\ {r.ci_hi_pct:+.1f}]$ & "
                          f"{er.at[(h, m, 'se'), 'p_value']:.3f} & {er.at[(h, m, 'ae'), 'p_value']:.3f} & "
-                         f"{er.at[(h, m, 'se'), 'cw_p_value']:.3f}" + r" \\")
+                         + (f"{er.at[(h, m, 'se'), 'cw_p_value']:.3f}" if m == "ridge" else "--") + r" \\")
         if h != PAPER_H[-1]:
             lines.append(r"\addlinespace")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]

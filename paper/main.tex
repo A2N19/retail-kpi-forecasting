@@ -9,7 +9,7 @@
 % supplementary/SUPPLEMENT.md (S1-S10).
 % Build: tectonic main.tex   (from paper/)
 % =====================================================================================
-\documentclass[conference]{IEEEtran}
+\documentclass[conference,a4paper]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
@@ -34,17 +34,19 @@ a2n19a2n@gmail.com}}
 \maketitle
 
 \begin{abstract}
-Lagged operational key performance indicators (KPIs) did not detectably improve daily retail revenue forecasts
-when only information available at the forecast origin was used. On UCI Online Retail II, we added lagged
-orders, active customers, average order value and cancellation rate (Model~B) to revenue history and calendar
-features (Model~A) under a rolling-origin protocol with automated leakage tests. For ridge regression, random
-forest and LightGBM at horizons of 1 and 7 days, the mean absolute scaled error changed by $-3.2\%$ to
-$+0.6\%$, none of the 18 Diebold--Mariano comparisons across three targets was significant, even without
-multiplicity adjustment, and block-bootstrap intervals exclude gains above 3.1--8.4\%. The ranking of the
-models, by contrast, depends on the days on which the retailer is closed: once these days are forecast by a
-calendar rule, no ML model is significantly more accurate than exponential smoothing. A control with
-target-day KPIs illustrates how leakage turns forecasting into reconstruction.
-% pn: n_b_vs_a_h17_se n_b_better_sig_h17_se n_b_better_sig_h17_ae
+For one online retailer, lagged operational key performance indicators (KPIs) did not detectably improve
+daily revenue forecasts one and seven days ahead when only information available at the forecast origin was
+used. On UCI Online Retail II, we added lagged orders, active customers, average order value and cancellation
+rate (Model~B) to revenue history and calendar features (Model~A) and evaluated ridge regression, random
+forest and LightGBM on 305 test days with a rolling-origin protocol and automated leakage tests. With
+Model~B, the mean absolute scaled error was at most 3.2 percent lower and at most 0.6 percent higher, and none
+of the 18 Diebold--Mariano comparisons across three targets was significant, even without multiplicity
+adjustment. The 95 percent block-bootstrap intervals are compatible with small losses and with gains of up
+to 3.1 to 8.4 percent, depending on the model, but exclude larger gains. The ranking of the models depends
+on the days on which the retailer is closed: once these days are forecast by a calendar rule, no ML model is
+significantly more accurate than exponential smoothing. A control with target-day KPIs illustrates how
+leakage turns forecasting into reconstruction.
+% pn: n_b_vs_a_h17_se n_b_better_sig_h17_se n_b_better_sig_h17_ae test_days
 % pn: rel_b_vs_a_rev_h17_min_pct rel_b_vs_a_rev_h17_max_pct
 % pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct
 % sources: metrics.csv, dm_tests.csv, ci_b_minus_a.csv (a_published, mase, primary blocks),
@@ -88,6 +90,12 @@ We address three research questions. RQ1: are ML models (Ridge, random forest, L
 accurate than the seasonal naive and ETS baselines for daily revenue at 1 and 7 days? RQ2: does adding lagged
 driver KPIs (Model~B) significantly improve on revenue history and calendar alone (Model~A)? RQ3: how
 do accuracy and feature-group attributions change from 1 to 28 days (descriptively)?
+
+Two results stand out. First, given the same revenue history and calendar, the lagged KPIs add no
+detectable accuracy, and effect-size intervals show how large a gain the data still admit. Second, once all
+models receive the same treatment of the days on which the retailer is known to be closed, the significant
+advantage of the ML models over exponential smoothing disappears. Both results come from a single retailer
+and a single test period, and we state them as such.
 
 % =====================================================================================
 \section{Related Work}
@@ -293,7 +301,8 @@ When the four KPI series are permuted over the days, so that they carry no infor
 the 5\% level in 5\% of 40 replications for Ridge, but in 100\% at $h=1$ for LightGBM (Table~S7); we
 therefore interpret it for Ridge only. For Ridge the unadjusted $p$-value is below 0.05 in 3 of 6
 comparisons, all at $h=1$ (revenue: $p=0.044$, Holm-adjusted $0.119$; active customers: Holm-adjusted
-$p=0.037$). This is weak evidence that the lagged KPIs have predictive content for the linear model at 1~day;
+$p=0.037$). We treat this as exploratory: it is weak evidence that the lagged KPIs have predictive content for
+the linear model at 1~day;
 it does not become a detectable gain in accuracy. The KPIs are not noise either: permuted KPIs raise the MASE
 of Ridge and random forest by 1.7--3.5\% on average, whereas the real KPIs change it by less than 1\%
 (Table~\ref{tab:bva}).
@@ -424,29 +433,33 @@ report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$.
 
 % =====================================================================================
 \section{Conclusion}
-Under a leakage-safe rolling-origin protocol, adding lagged orders, active customers, AOV and cancellation
-rate to revenue history and calendar features produced no statistically significant improvement of daily
-revenue forecasts at 1 and 7 days, for any of three models and three targets, also without the Holm
-adjustment. With symmetric KPI features, one KPI group at a time, a LightGBM hyperparameter grid or a
-closed-day rule, no Holm-adjusted test favours the KPIs either; unadjusted, isolated comparisons in these
-secondary analyses fall below $p=0.05$ in both directions. The null result is bounded, not evidence of
-absence: the 95\% intervals exclude gains above 3.1--8.4\%, depending on the model, and for the linear model a
-test for nested models indicates some predictive content at 1~day that does not become a detectable gain. For
+For one online retailer and a test period of 305 days, under a leakage-safe rolling-origin protocol, adding
+lagged orders, active customers, AOV and cancellation rate to revenue history and calendar features produced
+no statistically significant improvement of daily revenue forecasts at 1 and 7 days, for any of three models
+and three targets, also without the Holm adjustment. With symmetric KPI features, one KPI group at a time or a
+closed-day rule, no Holm-adjusted test favours the KPIs either; over a LightGBM hyperparameter grid, reported
+without multiplicity adjustment, the MASE change of Model~B lies between $-7.8\%$ and $+3.9\%$. Unadjusted,
+isolated comparisons in these secondary analyses fall below $p=0.05$ in both directions. The null result is
+bounded, not evidence of absence: the 95\% intervals are compatible with small losses and with gains of up
+to 3.1--8.4\%, depending on the model, but exclude larger gains, and for the linear model an exploratory test
+for nested models indicates some predictive content at 1~day that does not become a detectable gain. For
 a retailer of this kind, a model built on revenue history and the calendar thus loses no detectable accuracy
 by leaving out the operational KPIs. ML models are significantly more accurate than a seasonal naive
 forecast, but their advantage over ETS and the lead of random forest disappear once closed days are handled
 by a calendar rule; we name no best model. We recommend reporting effect-size intervals with ablations,
 evaluating open and closed days separately, and checking the calibration of nested-model tests, for example
 with permuted features, before applying them to tree ensembles.
-% pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct
+% pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct test_days
+% pn: lg_b_vs_a_h7_min_pct lg_b_vs_a_h7_max_pct
+% (the h=7 range of the grid also covers the h=1 range, -5.2% to +2.1%; lgbm_sensitivity_summary.csv)
 
 % =====================================================================================
 \section*{Acknowledgments}
 The author thanks the scientific supervisor, Zh.\,T.\ Beldeubayeva, PhD, for supervision and guidance
-throughout this research. Claude models
-(Anthropic) were used through Claude Code to write and test the analysis code, to implement the post hoc
-analyses and to draft and edit parts of the text. All numbers are produced by the published code; the
-author checked the code, results and text and takes full responsibility for the content.
+throughout this research. Claude models (Anthropic), used through Claude Code under the author's direction,
+wrote and tested the analysis code, implemented the post hoc analyses, and drafted and edited the text of
+the abstract and of Sections I--VII. All numbers are produced by the published code; the author checked the
+code, results and text and takes full responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
