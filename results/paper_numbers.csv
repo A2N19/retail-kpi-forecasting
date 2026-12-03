@@ -335,6 +335,8 @@ cw_p_unadj_rev_ridge_h1,0.044,effect_sizes_tests.csv,"Clark-West unadjusted p, R
 cw_p_holm_rev_ridge_h1,0.119,effect_sizes_tests.csv,"Clark-West Holm p, Ridge, revenue, h=1"
 cw_ridge_holm_sig_case,active_customers_h1,effect_sizes_tests.csv,Ridge B vs A comparisons with Clark-West Holm p < 0.05
 cw_p_holm_ridge_ac_h1,0.037,effect_sizes_tests.csv,"Clark-West Holm p, Ridge, active customers, h=1"
+cw_ridge_only_holm_min_p,0.111,effect_sizes_tests.csv,"Clark-West, Ridge B vs A: smallest Holm p over the 6 Ridge comparisons"
+cw_ridge_only_holm_n_sig,0,effect_sizes_tests.csv,"Clark-West, Ridge B vs A: Holm p < 0.05 over the 6 Ridge comparisons"
 plc_n_perm,40,cw_placebo_summary.csv,placebo replications per horizon
 plc_cw_rej_ridge_min_pct,5.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, ridge: lower of h=1,7, in %"
 plc_cw_rej_ridge_max_pct,5.0,cw_placebo_summary.csv,"Clark-West rejection rate at 5% on placebo drivers, ridge: higher of h=1,7, in %"

@@ -468,6 +468,14 @@ def main() -> None:
         "Ridge B vs A comparisons with Clark-West Holm p < 0.05")
     add("cw_p_holm_ridge_ac_h1", round(float(cw[(cw.model == "ridge") & (cw.target == "active_customers") & (cw.h == 1)].cw_p_holm.iloc[0]), 3),
         "effect_sizes_tests.csv", "Clark-West Holm p, Ridge, active customers, h=1")
+    # the test is interpreted for Ridge only, so the Holm family for the paper is the six Ridge comparisons
+    from evaluate import holm
+    rh = holm(cw[cw.model == "ridge"].cw_p_value.reset_index(drop=True))
+    assert len(rh) == 6
+    add("cw_ridge_only_holm_min_p", round(float(rh.min()), 3), "effect_sizes_tests.csv",
+        "Clark-West, Ridge B vs A: smallest Holm p over the 6 Ridge comparisons")
+    add("cw_ridge_only_holm_n_sig", int((rh < 0.05).sum()), "effect_sizes_tests.csv",
+        "Clark-West, Ridge B vs A: Holm p < 0.05 over the 6 Ridge comparisons")
 
     # ---------------- placebo calibration (src/cw_placebo.py)
     pl = pd.read_csv(RES / "cw_placebo_summary.csv")
@@ -750,8 +758,8 @@ def main() -> None:
              r"% results/structural_zeros_metrics.csv (evaluation=published_open_days)",
              r"\begin{table}[t]", r"\centering", r"\setlength{\tabcolsep}{3.5pt}",
              r"\caption{Test-period MASE for daily revenue on all " + str(int(pred_n[0])) + r" target days and on the "
-             + str(n_open) + r" days on which the retailer is open. Set A: revenue history and calendar; set B: A plus "
-             r"lagged driver KPIs. Lowest value per column in bold (determined before rounding). $h=28$ is descriptive.}",
+             + str(n_open) + r" days on which the retailer is open. Set A: Model~A (revenue history and calendar); set B: "
+             r"Model~B (A plus lagged driver KPIs). Lowest value per column in bold (determined before rounding). $h=28$ is descriptive.}",
              r"\label{tab:mase}", r"\begin{tabular}{llcccccc}", r"\toprule",
              r" & & \multicolumn{3}{c}{All days} & \multicolumn{3}{c}{Open days} \\",
              r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
