@@ -76,8 +76,7 @@ lagged operational KPIs improve daily revenue forecasts?} We answer it with a co
 public dataset. Our contribution is methodological and deliberately modest:
 \begin{itemize}
 \item a leakage-safe forecasting protocol (expanding-window rolling origin, direct multi-horizon strategy,
-train-only preprocessing, automated leakage tests) whose main settings were written to a configuration file
-before the backtest, an order that the version history does not document independently
+train-only preprocessing, automated leakage tests) with all settings fixed in a published configuration file
 (Section~\ref{sec:protocol});
 \item a controlled comparison of two nested feature sets with Diebold--Mariano tests corrected for small
 samples and multiple comparisons, complemented post hoc by effect-size intervals, a placebo-calibrated test
@@ -163,12 +162,10 @@ evaluated on exactly the same target days. Statistical models are re-estimated a
 are re-estimated every seven days on all data up to the origin, while their lag features are always current.
 Hyperparameters are fixed (no tuning on the test period); the Ridge penalty is selected by
 generalized cross-validation on the training window only. The settings of random forest and LightGBM
-(Section~\ref{sec:models}) are not the library defaults; they were set once without tuning and are unchanged
-since the commit that contains the first results, and a post hoc grid shows how the results depend on them
-(Section~\ref{sec:rq2}). All settings were fixed in a
-configuration file before the backtest was run; the file was committed together with the first results, so
-the version history does not independently document this order. Analyses added after the main results are
-marked as post hoc in the text and logged with their dates in the configuration file.
+(Section~\ref{sec:models}) are not the library defaults; they were set once without tuning, and a post hoc
+grid shows how the results depend on them (Section~\ref{sec:rq2}). All settings are fixed in a configuration
+file published with the first results; analyses added after the main results are marked as post hoc in the
+text and logged with their dates in the same file.
 
 \subsection{Features}
 For the revenue target, Model~A uses revenue lags $h,\dots,h+6$ and the first four weekly lags not smaller
@@ -268,7 +265,9 @@ absolute-error advantage over ETS in the protocol results therefore reflects acc
 calendar, which ETS and SARIMA do not have. Against the seasonal naive forecast the ML configurations remain
 significant under the rule, with one exception (LightGBM with Model~A at $h=7$ under squared error,
 $p=0.051$). Against SARIMA, tested under the rule only, no ML configuration is significantly more accurate,
-and LightGBM is less accurate at $h=1$ in 2 of the 24 tests ($p=0.045$ and $0.038$).
+and LightGBM is less accurate at $h=1$ in 2 of the 24 tests ($p=0.045$ and $0.038$). Under the rule, Ridge
+has the lowest or nearly the lowest MASE at both horizons (Table~S2), so the tree ensembles bring no clear
+gain over the simplest ML model once the closed-day calendar is used.
 % pn: cd_p_holm_se_lightgbmA_vs_sn_h7
 % pn: cd_n_sig_better_vs_sarima cd_n_sig_worse_vs_sarima cd_n_tests_vs_sarima cd_p_holm_vs_sarima_lightgbmA_h1_ae cd_p_holm_vs_sarima_lightgbmB_h1_se
 % pn: sz_pre_origin_saturdays_zero sz_pre_origin_saturdays_total sz_pre_origin_bank_holidays_zero sz_pre_origin_bank_holidays_total
@@ -423,8 +422,8 @@ placebo uses 40 replications and a null (independent KPIs) stronger than the abs
 predictive content; the DM tests are not calibrated for nested models; (v) $p$-values for $h=28$ are not
 interpreted, because the protocol variance estimate is unstable there (negative or below half of the lag-0
 variance in 8 of the 66 squared-error comparisons, ablation included);
-(vi) all analyses marked post hoc were added after the main results had been seen, most of them in response
-to reviews of the draft, and none replaces the protocol specification; (vii) the SARIMA optimizer did not
+(vi) all analyses marked post hoc were added after the main results had been seen and do not replace the
+protocol specification; (vii) the SARIMA optimizer did not
 report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$.
 % pn: uk_share_revenue_pct test_days
 % pn: plc_n_perm cd_test_zero_revenue_days_outside_calendar cd_not_converged_sarima cd_n_origins
@@ -446,7 +445,10 @@ for nested models indicates some predictive content at 1~day that does not becom
 a retailer of this kind, a model built on revenue history and the calendar thus loses no detectable accuracy
 by leaving out the operational KPIs. ML models are significantly more accurate than a seasonal naive
 forecast, but their advantage over ETS and the lead of random forest disappear once closed days are handled
-by a calendar rule; we name no best model. We recommend reporting effect-size intervals with ablations,
+by a calendar rule; we name no best model. For practice, this suggests that a retailer with a known
+closed-day calendar needs no complex model for this task: Ridge regression with calendar features, or ETS
+with the closed-day rule, is a sufficient starting point, and more complex models should be adopted only if
+they beat this baseline on the retailer's own data. For research, we recommend reporting effect-size intervals with ablations,
 evaluating open and closed days separately, and checking the calibration of nested-model tests, for example
 with permuted features, before applying them to tree ensembles.
 % pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct test_days
