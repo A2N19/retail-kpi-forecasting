@@ -116,8 +116,6 @@ unchanged):
 | Supplementary tables S1 to S10 (S1: MASE, MAE, RMSE, WAPE of all models and horizons) | `src/supplement.py` | `supplementary/SUPPLEMENT.md`, `results/supp_point_metrics.csv` |
 | Main forecasts recomputed with the current code and compared with `results/predictions.csv` (tolerance 1e-10) | `src/reproducibility_check.py` | `results/reproducibility_check.csv` |
 
-The response to the review, item by item, is in [`REVIEW_RESPONSE.md`](REVIEW_RESPONSE.md) (in Russian).
-
 ## Repository structure
 
 ```
@@ -133,7 +131,6 @@ src/                 data_profile, cleaning, kpis, eda, features, backtest, eval
 tests/               pytest: leakage (incl. the post hoc feature sets), KPI definitions, cleaning,
                      metrics/DM/Clark-West, post hoc analyses, PDF-vs-LaTeX text check
 supplementary/       SUPPLEMENT.md: Tables S1-S10, generated from results/*.csv
-REVIEW_RESPONSE.md   response to the supervisor's review of the draft (2026-11-16)
 notebooks/           01_cleaning.ipynb (runs src/ and shows the outputs)
 results/             all result files (*.csv, logs); every number in the paper comes from here
 figures/             all figures (PNG)
