@@ -424,7 +424,8 @@ interpreted, because the protocol variance estimate is unstable there (negative 
 variance in 8 of the 66 squared-error comparisons, ablation included);
 (vi) all analyses marked post hoc were added after the main results had been seen and do not replace the
 protocol specification; (vii) the SARIMA optimizer did not
-report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$.
+report convergence at 35 of the 311 forecast origins used for $h=1$ and $h=7$; these forecasts are used as
+returned by the optimizer, without a fallback model.
 % pn: uk_share_revenue_pct test_days
 % pn: plc_n_perm cd_test_zero_revenue_days_outside_calendar cd_not_converged_sarima cd_n_origins
 % pn: dmvar_h28_n_tests dmvar_h28_n_small_or_negative

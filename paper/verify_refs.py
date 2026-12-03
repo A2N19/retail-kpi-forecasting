@@ -257,8 +257,18 @@ def bib_entry(key: str, r: dict) -> str:
     return f"@{kind}{{{key},\n{body}\n}}\n"
 
 
+# NeurIPS proceedings carry no DOI and no page numbers (official BibTeX: pages = {}); link the official page.
+OFFICIAL_URL = {
+    "ke2017lightgbm": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+    "lundberg2017shap": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html",
+}
+
+
 def main() -> None:
     rows, bib = [], []
+    # keep indexing checks done by hand (Scopus/WoS cannot be queried automatically)
+    old = ROOT / "paper" / "references_check.csv"
+    prev = {r["ref_id"]: r for r in csv.DictReader(open(old, encoding="utf-8"))} if old.exists() else {}
     for key, src, ident, expected in REFS:
         try:
             if src == "crossref":
@@ -280,6 +290,8 @@ def main() -> None:
             else:
                 raise LookupError("no DOI and not indexed in Crossref; verify manually")
             status = "found"
+            if key in OFFICIAL_URL:
+                r["url"] = OFFICIAL_URL[key]
             bib.append(bib_entry(key, r))
         except Exception as ex:  # noqa: BLE001
             r, status = {}, f"NOT FOUND: {type(ex).__name__}: {ex}"
@@ -290,7 +302,9 @@ def main() -> None:
             "issue": r.get("number", ""), "pages": r.get("pages", ""),
             "note": "; ".join(x for x in (r.get("note", ""), READ_NOTES.get(key, "")) if x),
             "expected_citation": expected,
-            "scopus_yes_no": "TO CHECK", "wos_yes_no": "TO CHECK", "checked_date": date.today().isoformat(),
+            "scopus_yes_no": prev.get(key, {}).get("scopus_yes_no", "TO CHECK"),
+            "wos_yes_no": prev.get(key, {}).get("wos_yes_no", "TO CHECK"),
+            "checked_date": date.today().isoformat(),
         })
         time.sleep(0.5)
     # Never silently drop a reference: if any lookup failed, keep the existing files and stop.
