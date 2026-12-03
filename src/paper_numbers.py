@@ -727,7 +727,7 @@ def main() -> None:
             for fs, _ in sets:
                 r = abx[(abx.h == h) & (abx.model == m) & (abx.feature_set == fs)].iloc[0]
                 v = round(float(r.mase_change_vs_A_pct), 1)
-                s = "0.0" if v == 0 else f"{v:+.1f}"
+                s = "0.0" if v == 0 else f"${v:+.1f}$"
                 cells.append(s + ("$^{*}$" if r.p_holm_se < 0.05 else ""))
             short = {"ridge": "Ridge", "random_forest": "RF", "lightgbm": "LGBM"}[m]
             lines.append(f"{h} & {short} & " + " & ".join(cells) + r" \\")
@@ -793,7 +793,7 @@ def main() -> None:
             dv = round(float(rel.loc[("revenue", h, m)]), 1)
             r = cia.loc[(h, m)]
             assert abs(float(r.change_pct) - float(rel.loc[("revenue", h, m)])) < 0.01, "CI file and metrics disagree"
-            ds = "0.0" if dv == 0 else f"{dv:+.1f}"
+            ds = "0.0" if dv == 0 else f"${dv:+.1f}$"
             lines.append(f"{h} & {tshort[m]} & {ds} & $[{r.ci_lo_pct:+.1f},\\ {r.ci_hi_pct:+.1f}]$ & "
                          f"{er.at[(h, m, 'se'), 'p_value']:.3f} & {er.at[(h, m, 'ae'), 'p_value']:.3f} & "
                          + (f"{er.at[(h, m, 'se'), 'cw_p_value']:.3f}" if m == "ridge" else "--") + r" \\")

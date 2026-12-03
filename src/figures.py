@@ -101,6 +101,9 @@ def fig_rq2(met: pd.DataFrame, dm: pd.DataFrame, horizons=(1, 7, 28), name: str 
     plt.close(fig)
 
 
+GROUP_LABEL = {"own_lags": "revenue lags", "own_rolling": "revenue rolling", "aov": "AOV"}  # names as in the paper
+
+
 def fig_rq3(sg: pd.DataFrame) -> None:
     s = sg[(sg.target == "revenue") & (sg.feature_set == "B")]
     groups = (s.groupby("group")["share"].mean().sort_values(ascending=False).index.tolist())
@@ -113,7 +116,7 @@ def fig_rq3(sg: pd.DataFrame) -> None:
         for g in groups:
             v = float(sh.get(g, 0.0))
             ax.barh(i, v * 100, left=left, color=color[g], edgecolor="white", lw=1.5, height=0.6,
-                    label=g.replace("_", " ") if i == 0 else None)
+                    label=GROUP_LABEL.get(g, g.replace("_", " ")) if i == 0 else None)
             if v >= 0.08:
                 ax.text(left + v * 50, i, f"{v * 100:.0f}", ha="center", va="center", fontsize=6.5, color="white")
             left += v * 100
