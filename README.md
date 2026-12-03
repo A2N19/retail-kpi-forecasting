@@ -2,7 +2,7 @@
 
 Code, frozen experimental protocol, result files, figures and LaTeX sources for the paper
 
-> A. Nurseit, Zh. Beldeubayeva. *Do Lagged Operational KPIs Improve Daily Revenue Forecasts? A Leakage-Safe
+> A. Nurseit. *Do Lagged Operational KPIs Improve Daily Revenue Forecasts? A Leakage-Safe
 > Ablation on Online Retail Data.* Prepared for submission to IEEE DG 2027.
 
 The paper PDF is [`paper/main.pdf`](paper/main.pdf).
@@ -215,4 +215,4 @@ must exist in `results/paper_numbers.csv` and its value must be printed in the s
 ## License
 
 The dataset is distributed by UCI under CC BY 4.0. This repository does not include a license file for the
-code; please contact the authors about reuse.
+code; please contact the author about reuse.
