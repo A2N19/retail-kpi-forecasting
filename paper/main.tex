@@ -34,7 +34,7 @@ a2n19a2n@gmail.com}}
 \maketitle
 
 \begin{abstract}
-For one online retailer, lagged operational key performance indicators (KPIs) did not detectably improve
+For one online retailer, lagged operational key performance indicators (KPIs) did not significantly improve
 daily revenue forecasts one and seven days ahead when only information available at the forecast origin was
 used. On UCI Online Retail II, we added lagged orders, active customers, average order value and cancellation
 rate (Model~B) to revenue history and calendar features (Model~A) and evaluated ridge regression, random
@@ -135,7 +135,7 @@ paired difference ($p=0.222$); the preprint is not yet peer reviewed.
 We use UCI Online Retail II~\cite{chen2012dataset}: 1,067,371 transaction lines % data_profile.csv: raw_rows
 of a UK-based online retailer from 1~December~2009 to 9~December~2011. The two Excel sheets overlap from 1
 to 9~December~2010 with 22,523 identical lines, % cleaning_log.csv: R1 (overlap_rows)
-which we keep only once. We further remove exact duplicates, lines with non-positive price, accounting, fee,
+which we keep only once. We further remove 11,812 exact duplicates (identical in all fields), lines with non-positive price, accounting, fee,
 test and postage codes, and two erroneous orders of more than 50{,}000 units. 1,021,346 lines remain. % cleaning_log.csv: clean_rows
 Cancellations (17,914 lines) % cleaning_log.csv: cancel_rows
 are kept and used for the cancellation rate; lines without a customer identifier (13.7\% of raw net revenue) are kept for revenue and orders, so active
@@ -147,7 +147,9 @@ customers are identified customers only.
 Daily KPIs are computed on a full calendar of 738 days, of which 603 are trading days. % daily_kpis_summary.csv: calendar_days, trading_days
 Revenue is the gross merchandise revenue of non-cancelled lines; orders and active customers are distinct
 invoices and customer identifiers; AOV is revenue per order; the cancellation rate is the share of cancelled
-invoices. The retailer does not trade on Saturdays (one Saturday with sales in the whole period), % daily_kpis_summary.csv: sat_trading_days
+invoices. On days without sales, revenue, orders and active customers are zero, and the undefined AOV and
+cancellation rate enter the features as zero. % src/features.py: fillna(0.0) for aov, cancellation_rate
+The retailer does not trade on Saturdays (one Saturday with sales in the whole period), % daily_kpis_summary.csv: sat_trading_days
 on UK bank holidays and around Christmas. On the calendar series
 the in-sample MAE of the seasonal naive forecast is 10,599 (GBP) with period~7, against 16,850 with period~6 % eda_seasonality.csv: snaive_mae_m7, snaive_mae_m6
 and 15,830 for the one-day naive forecast. % eda_seasonality.csv: naive1_mae
@@ -185,7 +187,8 @@ first and last target date), also for the post hoc feature sets; a deliberately 
 three.
 
 \subsection{Models, metrics and tests}\label{sec:models}
-Baselines are the seasonal naive forecast ($m=7$), additive exponential smoothing (ETS)~\cite{hyndman2002} and seasonal ARIMA, SARIMA$(1,0,1)(0,1,1)_7$~\cite{box2015}. ML models are Ridge
+Baselines are the seasonal naive forecast ($m=7$), additive exponential smoothing (ETS)~\cite{hyndman2002} and seasonal ARIMA, SARIMA$(1,0,1)(0,1,1)_7$~\cite{box2015}; non-converged fits are used as returned
+(Section~\ref{sec:limits}). ML models are Ridge
 regression~\cite{hoerl1970} with standardization, random forest~\cite{breiman2001} (300 trees, minimum leaf
 size 3) and LightGBM~\cite{ke2017lightgbm} (300 trees, learning rate 0.05, 15 leaves, minimum leaf size 10).
 % source: protocol.yaml models.random_forest, models.lightgbm
@@ -193,8 +196,8 @@ size 3) and LightGBM~\cite{ke2017lightgbm} (300 trees, learning rate 0.05, 15 le
 The primary metric is MASE~\cite{hyndman2006}. Each error is scaled by the in-sample MAE of the seasonal
 naive forecast (lag 7) on the data available at its own origin; MASE is the mean of these scaled errors over
 all 305 calendar days, closed days included, because a daily forecast is issued for every day. MAE, RMSE and
-WAPE of all models are given in Table~S1 of the supplement in the repository. Forecast accuracy is compared with the two-sided DM test~\cite{diebold1995} with the HLN
-correction~\cite{harvey1997} on unscaled errors, using autocovariances up to lag $h-1$ with equal weights,
+WAPE of all models are given in Table~S1 of the supplement in the repository. Forecast accuracy is compared with the two-sided DM test~\cite{diebold1995}, which tests
+whether two forecasts have equal expected loss, with the HLN correction~\cite{harvey1997} on unscaled errors, using autocovariances up to lag $h-1$ with equal weights,
 squared-error loss (absolute-error loss as robustness, since MASE is an absolute-error measure) and Holm
 adjustment~\cite{holm1979}. A Holm family is one target $\times$ horizon $\times$ comparison type $\times$ loss
 function; for Model~B vs.\ Model~A a family therefore holds 3 tests, one per ML model. % dm_tests.csv: holm_family_size_b_vs_a; code: src/backtest.py run_dm groupby(target, h, family, loss)
@@ -260,7 +263,8 @@ The same holds for the comparison with ETS. Setting every forecast to zero on kn
 that uses the date only: Saturdays and bank holidays are calendar features of the ML models, and before the
 earliest forecast origin 57 of 58 Saturdays and 11 of 11 bank holidays had zero revenue. The rule ranks the
 models as the open days do. It lowers the MASE of ETS from 0.872 to 0.734 at $h=1$ and from 0.915 to 0.798 at
-$h=7$, and no ML configuration is then significantly more accurate than ETS under either loss. The
+$h=7$ (ETS and SARIMA: by 14--16\% at $h=1$, 10--13\% at $h=7$; the ML models, which already see the
+calendar: 3--10\%, 3--8\%), and no ML configuration is then significantly more accurate than ETS under either loss. The
 absolute-error advantage over ETS in the protocol results therefore reflects access to the closed-day
 calendar, which ETS and SARIMA do not have. Against the seasonal naive forecast the ML configurations remain
 significant under the rule, with one exception (LightGBM with Model~A at $h=7$ under squared error,
@@ -271,6 +275,8 @@ and LightGBM is less accurate at $h=1$ in 2 of the 24 tests ($p=0.045$ and $0.03
 % pn: cd_n_sig_better_vs_sarima cd_n_sig_worse_vs_sarima cd_n_tests_vs_sarima cd_p_holm_vs_sarima_lightgbmA_h1_ae cd_p_holm_vs_sarima_lightgbmB_h1_se
 % pn: sz_pre_origin_saturdays_zero sz_pre_origin_saturdays_total sz_pre_origin_bank_holidays_zero sz_pre_origin_bank_holidays_total
 % pn: cd_mase_a_ets_h1 cd_mase_b_ets_h1 cd_mase_a_ets_h7 cd_mase_b_ets_h7
+% pn: cd_rule_red_stat_min_pct_h1 cd_rule_red_stat_max_pct_h1 cd_rule_red_stat_min_pct_h7 cd_rule_red_stat_max_pct_h7
+% pn: cd_rule_red_ml_min_pct_h1 cd_rule_red_ml_max_pct_h1 cd_rule_red_ml_min_pct_h7 cd_rule_red_ml_max_pct_h7
 % pn: cd_n_sig_vs_ets_se_h1 cd_n_sig_vs_ets_ae_h1 cd_n_sig_vs_ets_se_h7 cd_n_sig_vs_ets_ae_h7
 % sources: structural_zeros_checks.csv, closed_days_metrics.csv, dm_tests_closed_days_rule.csv
 
@@ -299,9 +305,8 @@ When the four KPI series are permuted over the days, so that they carry no infor
 the 5\% level in 5\% of 40 replications for Ridge, but in 100\% at $h=1$ for LightGBM (Table~S7); we
 therefore interpret it for Ridge only. For Ridge the unadjusted $p$-value is below 0.05 in 3 of 6 comparisons, all at $h=1$ (revenue:
 $p=0.044$); after a Holm adjustment over the six Ridge comparisons none is significant (smallest $p=0.111$).
-We treat this as exploratory: it is weak evidence that the lagged KPIs have predictive content for
-the linear model at 1~day;
-it does not become a detectable gain in accuracy. The KPIs are not noise either: permuted KPIs raise the MASE
+We treat this only as a preliminary hint of predictive content for the linear model at 1~day; it is not
+significant after adjustment and yields no detectable gain in accuracy. The KPIs are not noise either: permuted KPIs raise the MASE
 of Ridge and random forest by 1.7--3.5\% on average, whereas the real KPIs change it by less than 1\%
 (Table~\ref{tab:bva}).
 % pn: plc_cw_rej_lgbm_h1_pct plc_n_perm plc_cw_rej_ridge_min_pct plc_cw_rej_ridge_max_pct cw_ridge_only_holm_n_sig
@@ -395,12 +400,11 @@ coincide (Table~S9).
 
 % =====================================================================================
 \section{Discussion and Limitations}\label{sec:limits}
-The lagged driver KPIs did not improve the forecasts detectably, and the post hoc analyses delimit this
+The lagged driver KPIs did not significantly improve the forecasts, and the post hoc analyses delimit this
 statement in three ways. First, it concerns size: gains above 3.1--8.4\% are excluded, smaller ones are not.
 Second, it does not say that the KPIs are uninformative. They carry the revenue history and add its
-decomposition; a model built on them alone is not detectably less accurate than Model~A, for Ridge and random
-forest permuted KPIs degrade accuracy while real ones do not, and for Ridge the nested-model test points to
-predictive content at $h=1$. What cannot be
+decomposition; a model built on them alone is not detectably less accurate than Model~A, and for Ridge and random
+forest permuted KPIs degrade accuracy while real ones do not. What cannot be
 distinguished from zero is their net contribution over Model~A, as in the different design
 of~\cite{kim2026drivers}. Third, overlap is only part of the explanation: on
 trading days a linear regression on the Model~A features explains 70--78\% of the variance of lagged orders,
@@ -440,14 +444,15 @@ closed-day rule, no Holm-adjusted DM test favours the KPIs either; over a LightG
 without multiplicity adjustment, the MASE change of Model~B lies between $-7.8\%$ and $+3.9\%$. Unadjusted,
 isolated comparisons in these secondary analyses fall below $p=0.05$ in both directions. The null result is
 bounded, not evidence of absence: the 95\% intervals are compatible with small losses and with gains of up
-to 3.1--8.4\%, depending on the model, but exclude larger gains, and for the linear model an exploratory test
-for nested models indicates some predictive content at 1~day that does not become a detectable gain. For
+to 3.1--8.4\%, depending on the model, but exclude larger gains, and a nested-model test gives for the linear model at
+1~day only a preliminary hint of predictive content. For
 a retailer of this kind, a model built on revenue history and the calendar thus loses no detectable accuracy
 by leaving out the operational KPIs. ML models are significantly more accurate than a seasonal naive
 forecast, but under the protocol's tests their advantage over ETS and the lead of random forest disappear once closed
 days are handled by a calendar rule; we name no best model. For practice, this suggests that for a retailer of
 this kind Ridge regression with calendar features, or ETS with the closed-day rule, is a sufficient starting
-point, and more complex models should be adopted only if they beat this baseline on the retailer's own data. For research, we recommend reporting effect-size intervals with ablations,
+point, and more complex models should be adopted only if they beat this baseline on the retailer's own data. The results should not be transferred to other companies or
+periods without re-evaluation. For research, we recommend reporting effect-size intervals with ablations,
 evaluating open and closed days separately, and checking the calibration of nested-model tests, for example
 with permuted features, before applying them to tree ensembles.
 % pn: ci_a_max_excluded_gain_min_pct ci_a_max_excluded_gain_max_pct test_days

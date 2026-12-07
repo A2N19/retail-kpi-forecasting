@@ -309,6 +309,17 @@ def main() -> None:
             for variant, tag in [("a_published", "a"), ("b_closed_day_rule", "b")]:
                 v = float(x[(x.variant == variant) & (x.model == m)]["mase"].iloc[0])
                 add(f"cd_mase_{tag}_{m}_h{h}", round(v, 3), "closed_days_metrics.csv", f"revenue MASE, {variant}")
+        # MASE reduction (percent) from the closed-day rule, before vs after, per model group
+        key_cols = ["model", "feature_set"]
+        chg = (x[x.variant == "a_published"].set_index(key_cols)["mase"].to_frame("a")
+               .join(x[x.variant == "b_closed_day_rule"].set_index(key_cols)["mase"].rename("b"), how="inner"))
+        red = (1 - chg["b"] / chg["a"]) * 100
+        for grp, models in [("stat", ["ets", "sarima"]), ("ml", ml)]:
+            r = red[red.index.get_level_values("model").isin(models)].round(0)
+            add(f"cd_rule_red_{grp}_min_pct_h{h}", int(r.min()), "closed_days_metrics.csv",
+                f"smallest MASE reduction by the closed-day rule, {grp}, percent")
+            add(f"cd_rule_red_{grp}_max_pct_h{h}", int(r.max()), "closed_days_metrics.csv",
+                f"largest MASE reduction by the closed-day rule, {grp}, percent")
         xb = x[x.variant == "b_closed_day_rule"]
         ets_b = float(xb[xb.model == "ets"]["mase"].iloc[0])
         ml_b = xb[xb.model.isin(ml)]

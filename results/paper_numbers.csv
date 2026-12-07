@@ -206,6 +206,10 @@ cd_mase_a_ets_h1,0.872,closed_days_metrics.csv,"revenue MASE, a_published"
 cd_mase_b_ets_h1,0.734,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
 cd_mase_a_sarima_h1,0.838,closed_days_metrics.csv,"revenue MASE, a_published"
 cd_mase_b_sarima_h1,0.717,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_rule_red_stat_min_pct_h1,14,closed_days_metrics.csv,"smallest MASE reduction by the closed-day rule, stat, percent"
+cd_rule_red_stat_max_pct_h1,16,closed_days_metrics.csv,"largest MASE reduction by the closed-day rule, stat, percent"
+cd_rule_red_ml_min_pct_h1,3,closed_days_metrics.csv,"smallest MASE reduction by the closed-day rule, ml, percent"
+cd_rule_red_ml_max_pct_h1,10,closed_days_metrics.csv,"largest MASE reduction by the closed-day rule, ml, percent"
 cd_mase_b_ml_min_h1,0.716,closed_days_metrics.csv,lowest MASE of the 6 ML configurations under the closed-day rule
 cd_mase_b_ml_max_h1,0.801,closed_days_metrics.csv,highest MASE of the 6 ML configurations under the closed-day rule
 cd_n_ml_below_ets_b_h1,4,closed_days_metrics.csv,ML configurations with lower MASE than ETS under the closed-day rule (of 6)
@@ -215,6 +219,10 @@ cd_mase_a_ets_h7,0.915,closed_days_metrics.csv,"revenue MASE, a_published"
 cd_mase_b_ets_h7,0.798,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
 cd_mase_a_sarima_h7,0.861,closed_days_metrics.csv,"revenue MASE, a_published"
 cd_mase_b_sarima_h7,0.778,closed_days_metrics.csv,"revenue MASE, b_closed_day_rule"
+cd_rule_red_stat_min_pct_h7,10,closed_days_metrics.csv,"smallest MASE reduction by the closed-day rule, stat, percent"
+cd_rule_red_stat_max_pct_h7,13,closed_days_metrics.csv,"largest MASE reduction by the closed-day rule, stat, percent"
+cd_rule_red_ml_min_pct_h7,3,closed_days_metrics.csv,"smallest MASE reduction by the closed-day rule, ml, percent"
+cd_rule_red_ml_max_pct_h7,8,closed_days_metrics.csv,"largest MASE reduction by the closed-day rule, ml, percent"
 cd_mase_b_ml_min_h7,0.722,closed_days_metrics.csv,lowest MASE of the 6 ML configurations under the closed-day rule
 cd_mase_b_ml_max_h7,0.752,closed_days_metrics.csv,highest MASE of the 6 ML configurations under the closed-day rule
 cd_n_ml_below_ets_b_h7,6,closed_days_metrics.csv,ML configurations with lower MASE than ETS under the closed-day rule (of 6)
